@@ -1,1184 +1,987 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>數位產業署 DIGITAL+ 116年度補助計畫追蹤查詢儀表板</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans TC -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#eef7f6',
-              100: '#d4ece9',
-              200: '#abd8d3',
-              500: '#1f7a73',
-              600: '#17615c',
-              700: '#144e4a',
-              800: '#133f3d',
-              900: '#123533',
-            }
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    /* 自訂捲軸樣式，提升桌面與行動裝置閱讀體驗 */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
-    .hero-gradient {
-      background: linear-gradient(135deg, #0f172a 0%, #144e4a 55%, #1f7a73 100%);
-    }
-    /* 完整總表凍結首欄樣式 */
-    .sticky-col {
-      position: sticky;
-      left: 0;
-      z-index: 10;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>數位產業署 116 年度補助計畫追蹤系統（優化版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#e9eef5;--surface:#ffffff;--surface2:#f2f6fb;--ink:#14243c;--muted:#5b6b82;
+--line:#d3dde9;--navy:#0b2a5b;--blue:#1457c8;--teal:#00857a;--amber:#b45309;
+--amber-bg:#fef3c7;--green:#067647;--green-bg:#dcfae6;--gray-bg:#e6ebf2;
+--mark:#fde68a;--shadow:0 10px 30px rgba(11,42,91,.10);--radius:14px;
+}
+html[data-theme="dark"]{
+--bg:#0c1424;--surface:#14213a;--surface2:#1a2a47;--ink:#e8eef8;--muted:#a7b6cc;
+--line:#2b3d5e;--navy:#0a1e40;--blue:#6ea8ff;--teal:#2dd4bf;--amber:#fbbf24;
+--amber-bg:#3a2c07;--green:#4ade80;--green-bg:#0b3524;--gray-bg:#223453;
+--mark:#854d0e;--shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:38px;cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:6px}
+a{color:var(--blue)}
+mark{background:var(--mark);color:inherit;padding:0 1px;border-radius:2px}
+
+/* header */
+.topbar{background:linear-gradient(120deg,var(--navy),#0d4d8f 60%,#00707a);color:#fff}
+.topbar-in{max-width:1280px;margin:auto;padding:22px 20px 18px;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.eyebrow{font-size:.82rem;letter-spacing:.14em;opacity:.88;font-weight:700}
+h1{margin:4px 0 6px;font-size:clamp(1.45rem,3.4vw,2.15rem);font-weight:900;line-height:1.25}
+.subtitle{margin:0;opacity:.92;max-width:760px;line-height:1.6;font-size:.95rem}
+.top-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.ghost-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45);
+border-radius:999px;padding:7px 16px;font-weight:700}
+.ghost-btn:hover{background:rgba(255,255,255,.28)}
+.fresh{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fresh span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+padding:4px 12px;border-radius:999px;font-size:.82rem}
+.wrap{max-width:1280px;margin:auto;padding:18px 20px 40px}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+padding:16px;text-align:left;box-shadow:var(--shadow);position:relative;min-height:104px}
+.kpi:hover{border-color:var(--blue)}
+.kpi[aria-pressed="true"]{border:2px solid var(--blue);padding:15px}
+.kpi .num{font-family:"IBM Plex Mono",monospace;font-size:2.3rem;font-weight:900;line-height:1.1}
+.kpi .lbl{font-weight:700;margin-top:6px}
+.kpi .hint{color:var(--muted);font-size:.82rem;margin-top:2px}
+.kpi .bar{position:absolute;left:16px;right:16px;bottom:10px;height:5px;border-radius:3px;background:var(--gray-bg)}
+.kpi .bar i{display:block;height:100%;border-radius:3px;background:var(--blue)}
+.kpi.k-active .num{color:var(--green)}.kpi.k-active .bar i{background:var(--green)}
+.kpi.k-pending .num{color:var(--amber)}.kpi.k-pending .bar i{background:var(--amber)}
+.kpi.k-energy .num{color:var(--teal)}.kpi.k-energy .bar i{background:var(--teal)}
+
+/* toolbar */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+.toolbar{display:grid;gap:12px}
+.search-row{display:flex;gap:8px;flex-wrap:wrap}
+.search-box{flex:1 1 280px;display:flex;align-items:center;gap:8px;background:var(--surface2);
+border:1.5px solid var(--line);border-radius:10px;padding:0 6px 0 14px;min-height:44px}
+.search-box:focus-within{border-color:var(--blue)}
+.search-box input{flex:1;border:0;background:transparent;outline:none;min-height:42px;min-width:0}
+.clear-btn{border:0;background:var(--gray-bg);border-radius:8px;padding:6px 12px;font-weight:700;min-height:36px}
+select{background:var(--surface2);border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;min-height:44px}
+.filter-group{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filter-group .glabel{font-weight:900;font-size:.88rem;color:var(--muted);min-width:64px}
+.chip{border:1.5px solid var(--line);background:var(--surface2);border-radius:999px;
+padding:7px 15px;font-weight:700;min-height:38px}
+.chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+html[data-theme="dark"] .chip[aria-pressed="true"]{background:var(--blue);color:#0c1424;border-color:var(--blue)}
+.chip .cnt{font-family:"IBM Plex Mono",monospace;font-size:.85em;opacity:.75}
+.result-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px dashed var(--line);padding-top:12px}
+.result-count{font-weight:900}
+.result-count b{color:var(--blue);font-family:"IBM Plex Mono",monospace;font-size:1.15rem}
+.spacer{flex:1}
+.btn{border:1.5px solid var(--line);background:var(--surface2);border-radius:10px;
+padding:8px 15px;font-weight:700;min-height:40px}
+.btn:hover{border-color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+html[data-theme="dark"] .btn.primary{color:#0c1424}
+.btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+html[data-theme="dark"] .btn[aria-pressed="true"]{background:var(--blue);color:#0c1424}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--surface2);padding:8px 16px;font-weight:700;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+html[data-theme="dark"] .seg button[aria-pressed="true"]{background:var(--blue);color:#0c1424}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.is-active{border:2px solid var(--green);padding:15px}
+.card-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pid{font-family:"IBM Plex Mono",monospace;font-weight:700;background:var(--navy);color:#fff;
+padding:2px 10px;border-radius:6px;font-size:.85rem}
+html[data-theme="dark"] .pid{background:var(--blue);color:#0c1424}
+.tag{font-size:.8rem;font-weight:700;background:var(--gray-bg);padding:3px 10px;border-radius:999px}
+.badge{font-size:.8rem;font-weight:900;padding:3px 11px;border-radius:999px;margin-left:auto}
+.badge.active{background:var(--green-bg);color:var(--green)}
+.badge.pending{background:var(--amber-bg);color:var(--amber)}
+.card h3{margin:0;font-size:1.12rem;line-height:1.45}
+.latest{color:var(--muted);font-size:.88rem;line-height:1.55}
+.countdown{background:var(--green-bg);color:var(--green);font-weight:900;border-radius:9px;
+padding:8px 12px;font-size:.92rem}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fact{background:var(--surface2);border-radius:9px;padding:8px 11px}
+.fact .k{font-size:.76rem;font-weight:900;color:var(--muted);letter-spacing:.05em}
+.fact .v{font-size:.9rem;line-height:1.5;margin-top:2px;overflow-wrap:anywhere}
+.fact.wide{grid-column:1/-1}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.icon-btn{border:1.5px solid var(--line);background:var(--surface2);border-radius:10px;
+padding:8px 13px;font-weight:700;min-height:40px}
+.icon-btn[aria-pressed="true"]{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+.compare-lbl{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);
+background:var(--surface2);border-radius:10px;padding:8px 13px;font-weight:700;min-height:40px;cursor:pointer}
+.compare-lbl input{width:18px;height:18px;accent-color:var(--blue)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:var(--radius);
+padding:44px 20px;text-align:center;color:var(--muted)}
+.empty .big{font-size:1.15rem;font-weight:900;color:var(--ink);margin-bottom:8px}
+
+/* table */
+.table-scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);
+border-radius:var(--radius);box-shadow:var(--shadow)}
+table.plans{border-collapse:collapse;min-width:1680px;width:100%;font-size:.86rem}
+table.plans th,table.plans td{border-bottom:1px solid var(--line);padding:10px 12px;
+text-align:left;vertical-align:top;line-height:1.55;min-width:150px}
+table.plans thead th{background:var(--navy);color:#fff;position:sticky;top:0;z-index:2;white-space:nowrap}
+html[data-theme="dark"] table.plans thead th{background:#0a1e40}
+table.plans th:first-child,table.plans td:first-child{position:sticky;left:0;z-index:3;min-width:118px;
+background:var(--surface2)}
+table.plans thead th:first-child{background:var(--navy);z-index:4}
+html[data-theme="dark"] table.plans thead th:first-child{background:#0a1e40}
+table.plans tbody tr:hover td{background:var(--surface2)}
+table.plans tbody tr:hover td:first-child{background:var(--gray-bg)}
+.th-sort{background:none;border:0;color:#fff;font-weight:900;padding:4px 2px;min-height:36px}
+.mono{font-family:"IBM Plex Mono",monospace;font-weight:700}
+
+/* sections / charts */
+section.block{margin-top:26px}
+section.block>h2{font-size:1.35rem;font-weight:900;margin:0 0 4px}
+section.block>.desc{color:var(--muted);margin:0 0 14px;line-height:1.65}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+box-shadow:var(--shadow);padding:16px}
+.chart-card.wide{grid-column:1/-1}
+.chart-card h3{margin:0 0 12px;font-size:1rem}
+.bar-row{display:grid;grid-template-columns:118px 1fr 44px;gap:10px;align-items:center;margin:8px 0;font-size:.88rem}
+.bar-track{background:var(--gray-bg);border-radius:6px;height:20px;overflow:hidden}
+.bar-fill{height:100%;background:var(--blue);border-radius:6px;min-width:3px}
+.bar-fill.teal{background:var(--teal)}.bar-fill.amber{background:#d97706}.bar-fill.green{background:#12b76a}
+.bar-val{font-family:"IBM Plex Mono",monospace;font-weight:700;text-align:right}
+.donut-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:.92rem}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.amt-row{display:grid;grid-template-columns:minmax(150px,240px) 1fr 92px;gap:10px;align-items:center;margin:7px 0;font-size:.86rem}
+.amt-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-row{display:grid;grid-template-columns:minmax(150px,250px) 1fr minmax(150px,220px);gap:12px;align-items:center;margin:9px 0;font-size:.86rem}
+.tl-track{position:relative;background:var(--gray-bg);height:18px;border-radius:6px}
+.tl-bar{position:absolute;top:3px;height:12px;border-radius:4px;background:var(--blue);min-width:8px}
+.tl-bar.live{background:#12b76a}
+.tl-axis{display:grid;grid-template-columns:minmax(150px,250px) 1fr minmax(150px,220px);gap:12px;color:var(--muted);font-size:.75rem}
+.tl-axis .months{display:flex;justify-content:space-between}
+.note{color:var(--muted);font-size:.82rem;line-height:1.6;margin-top:10px}
+
+/* energy */
+.energy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.energy-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:9px}
+.energy-card h3{margin:0;font-size:1.05rem;line-height:1.5}
+.energy-card p{margin:0;color:var(--muted);line-height:1.65;font-size:.92rem}
+.eid{font-family:"IBM Plex Mono",monospace;font-weight:700;color:var(--teal);font-size:.85rem}
+
+/* sources */
+.src-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.src-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.src-card h3{margin:0 0 8px;font-size:1rem}
+.src-card p{margin:0 0 10px;color:var(--muted);line-height:1.65;font-size:.9rem}
+footer{color:var(--muted);font-size:.85rem;line-height:1.7;margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
+
+/* modal / toast / compare bar */
+.overlay{position:fixed;inset:0;background:rgba(6,17,38,.62);display:none;z-index:50;
+align-items:flex-start;justify-content:center;padding:22px 14px;overflow-y:auto}
+.overlay.open{display:flex}
+.dialog{background:var(--surface);color:var(--ink);border-radius:16px;max-width:820px;width:100%;
+padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35);margin:auto 0}
+.dialog.wide{max-width:1080px}
+.dialog-head{display:flex;gap:10px;align-items:flex-start}
+.dialog h2{margin:0;font-size:1.3rem;line-height:1.45;flex:1}
+.close-x{border:0;background:var(--gray-bg);width:40px;height:40px;border-radius:10px;font-size:1.15rem;font-weight:900;flex:none}
+.dl{display:grid;grid-template-columns:170px 1fr;gap:0;margin:16px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dl dt{background:var(--surface2);font-weight:900;padding:11px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+.dl dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--line);line-height:1.65;overflow-wrap:anywhere}
+.dl dt:last-of-type,.dl dd:last-of-type{border-bottom:0}
+.dialog-actions{display:flex;gap:8px;flex-wrap:wrap}
+.compare-scroll{overflow-x:auto;margin-top:14px}
+table.compare{border-collapse:collapse;width:100%;min-width:640px;font-size:.9rem}
+table.compare th,table.compare td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;line-height:1.6}
+table.compare thead th{background:var(--surface2)}
+table.compare tbody th{background:var(--surface2);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 20px;
+border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:80;
+max-width:92vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.compare-bar{position:fixed;left:50%;transform:translateX(-50%);
+bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:40;
+background:var(--navy);color:#fff;border-radius:999px;padding:9px 10px 9px 20px;display:none;
+gap:12px;align-items:center;box-shadow:0 14px 36px rgba(0,0,0,.35);max-width:94vw;flex-wrap:wrap;justify-content:center}
+.compare-bar.show{display:flex}
+.compare-bar .btn{background:#fff;color:var(--navy);border-color:#fff}
+.compare-bar .btn.plain{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:900px){
+.kpis{grid-template-columns:1fr 1fr}
+.chart-grid{grid-template-columns:1fr}
+.cards{grid-template-columns:1fr}
+.amt-row{grid-template-columns:110px 1fr 76px}
+.tl-row,.tl-axis{grid-template-columns:1fr;gap:4px}
+.tl-axis{display:none}
+.dl{grid-template-columns:118px 1fr}
+.top-actions{margin-left:0}
+.facts{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{
+.top-actions,.toolbar,.card-actions,.compare-bar,.toast,.no-print{display:none!important}
+body{background:#fff;color:#000}
+.topbar{background:#fff;color:#000;border-bottom:2px solid #000}
+.card,.panel,.chart-card,.energy-card,.src-card{box-shadow:none;break-inside:avoid}
+.cards{grid-template-columns:1fr 1fr}
+.wrap{max-width:none}
+}
+body.print-view .top-actions,body.print-view .toolbar,body.print-view .card-actions{display:none}
+</style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
-
-  <!-- 訊息提示容器（取代原生 alert） -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
-
-  <!-- 頁首區塊 -->
-  <header class="hero-gradient text-white shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-        <div class="space-y-1.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-xs border border-white/20 text-xs font-medium text-teal-100">
-              <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
-              數位發展部 數位產業署 (MODA ADI)｜116年度公開查詢版
-            </span>
-            <!-- 雲端同步狀態徽章 -->
-            <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-medium text-slate-100">
-              <i data-lucide="database" class="w-3.5 h-3.5 text-teal-200"></i>
-              <span id="sync-status-text">內建基準資料（待設定 DEFAULT_API_URL）</span>
-            </span>
-          </div>
-
-          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
-            DIGITAL+ 116年度補助計畫追蹤查詢儀表板
-          </h1>
-          <p class="text-xs sm:text-sm text-teal-100/90">
-            整合補助與獎勵計畫、申請期限、補助上限、自籌比例、聯繫窗口與能量登錄資源
-            <span id="last-updated-label" class="ml-1 font-medium text-lime-200"></span>
-          </p>
-        </div>
-
-        <!-- 右上角精簡操作按鈕列（僅保留重新整理同步與匯出 CSV） -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button
-            id="btn-sync-now"
-            onclick="syncFromCloud(true)"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
-          >
-            <i id="sync-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
-            <span>重新整理資料（立即同步）</span>
-          </button>
-
-          <button
-            onclick="exportCSV()"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-slate-800 hover:bg-slate-100 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
-          >
-            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-teal-700"></i>
-            <span>匯出 CSV</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- 主內容區 -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-    <!-- 頂部 KPI 統計卡片 -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div onclick="quickFilterStatus('ALL')" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-teal-400 transition cursor-pointer group">
-        <div class="flex items-center justify-between">
-          <span class="text-xs sm:text-sm font-medium text-slate-500">追蹤計畫總數</span>
-          <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-105 transition">
-            <i data-lucide="layers" class="w-4 h-4"></i>
-          </div>
-        </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpi-total" class="text-2xl sm:text-3xl font-bold text-slate-900">12</span>
-          <span class="text-xs text-slate-400">項補助/獎勵</span>
-        </div>
-      </div>
-
-      <div onclick="quickFilterStatus('徵案進行中')" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-emerald-400 transition cursor-pointer group">
-        <div class="flex items-center justify-between">
-          <span class="text-xs sm:text-sm font-medium text-slate-500">116年度徵案進行中</span>
-          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition">
-            <i data-lucide="megaphone" class="w-4 h-4"></i>
-          </div>
-        </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpi-active" class="text-2xl sm:text-3xl font-bold text-emerald-600">1</span>
-          <span class="text-xs text-emerald-600 font-medium">可立即準備申請</span>
-        </div>
-      </div>
-
-      <div onclick="quickFilterStatus('尚未公告')" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-amber-400 transition cursor-pointer group">
-        <div class="flex items-center justify-between">
-          <span class="text-xs sm:text-sm font-medium text-slate-500">116年度尚未公告</span>
-          <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-105 transition">
-            <i data-lucide="hourglass" class="w-4 h-4"></i>
-          </div>
-        </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpi-pending" class="text-2xl sm:text-3xl font-bold text-amber-600">11</span>
-          <span class="text-xs text-slate-400">項待公告</span>
-        </div>
-      </div>
-
-      <div onclick="switchMainTab('energy')" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-indigo-400 transition cursor-pointer group">
-        <div class="flex items-center justify-between">
-          <span class="text-xs sm:text-sm font-medium text-slate-500">能量登錄資源</span>
-          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-105 transition">
-            <i data-lucide="badge-check" class="w-4 h-4"></i>
-          </div>
-        </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpi-energy" class="text-2xl sm:text-3xl font-bold text-indigo-600">6</span>
-          <span class="text-xs text-indigo-600 font-medium">點擊切換檢視</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 主分頁切換與視圖切換 -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="tab-plans" onclick="switchMainTab('plans')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 text-white shadow-xs transition cursor-pointer">
-          <i data-lucide="folder-kanban" class="w-4 h-4"></i>
-          <span>116年度補助與獎勵計畫（<span id="tab-plans-count">12</span>項）</span>
-        </button>
-        <button id="tab-energy" onclick="switchMainTab('energy')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer">
-          <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600"></i>
-          <span>數位服務機構能量登錄（6項）</span>
-        </button>
-      </div>
-
-      <!-- 視圖切換（僅於計畫分頁顯示） -->
-      <div id="view-switcher" class="flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-xl self-start sm:self-auto">
-        <button id="btn-view-card" onclick="switchViewMode('card')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-xs transition cursor-pointer">
-          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-          <span>卡片看板視圖</span>
-        </button>
-        <button id="btn-view-table" onclick="switchViewMode('table')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-          <i data-lucide="table" class="w-3.5 h-3.5"></i>
-          <span>完整 12 欄位總表</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- 篩選與搜尋列 -->
-    <section id="filter-bar" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-        <!-- 關鍵字搜尋 -->
-        <div class="lg:col-span-6 relative">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input
-            type="text"
-            id="search-input"
-            oninput="renderPlans()"
-            placeholder="搜尋計畫名稱、行業代碼(J582/J61/J62/J63)、補助條件、聯繫窗口..."
-            class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-          />
-          <button id="clear-search-btn" onclick="clearSearch()" title="清除搜尋" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
-            <i data-lucide="x-circle" class="w-4 h-4"></i>
-          </button>
-        </div>
-
-        <!-- 116年度狀態篩選 -->
-        <div class="lg:col-span-6 flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <span class="text-xs font-semibold text-slate-500 mr-0.5">116年度狀態：</span>
-          <button onclick="setStatusFilter('ALL')" data-status="ALL" class="status-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white transition cursor-pointer">全部</button>
-          <button onclick="setStatusFilter('徵案進行中')" data-status="徵案進行中" class="status-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>徵案進行中
-          </button>
-          <button onclick="setStatusFilter('尚未公告')" data-status="尚未公告" class="status-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition cursor-pointer">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span>116年度尚未公告
-          </button>
-        </div>
-      </div>
-
-      <!-- 類別篩選 -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-3 border-t border-slate-100">
-        <span class="text-xs font-semibold text-slate-500 mr-0.5">計畫類別：</span>
-        <button onclick="setCategoryFilter('ALL')" data-category="ALL" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-600 text-white transition cursor-pointer">全部類型</button>
-        <button onclick="setCategoryFilter('一般型獎勵')" data-category="一般型獎勵" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">一般型獎勵</button>
-        <button onclick="setCategoryFilter('一般型補助')" data-category="一般型補助" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">一般型補助</button>
-        <button onclick="setCategoryFilter('主題型補助')" data-category="主題型補助" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">主題型補助</button>
-        <button onclick="setCategoryFilter('主題型獎勵')" data-category="主題型獎勵" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">主題型獎勵</button>
-        <button onclick="setCategoryFilter('其他徵案')" data-category="其他徵案" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">其他徵案</button>
-      </div>
-    </section>
-
-    <!-- 計畫內容區 -->
-    <section id="plans-section" class="space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs sm:text-sm text-slate-500">
-        <div>
-          共顯示 <span id="filtered-count" class="font-bold text-slate-800">12</span> 筆計畫
-          <span class="text-slate-400">（公開唯讀查詢版｜資料由雲端試算表自動同步）</span>
-        </div>
-        <div id="sync-guide-hint" class="text-xs text-slate-500"></div>
-      </div>
-
-      <!-- 卡片看板視圖 -->
-      <div id="plans-card-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
-
-      <!-- 完整 12 欄位總表視圖（含凍結首欄） -->
-      <div id="plans-table-wrapper" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[1560px]">
-            <thead>
-              <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-700">
-                <th class="p-3.5 w-20 sticky-col bg-slate-100 border-r border-slate-200">ID</th>
-                <th class="p-3.5 w-28">類別</th>
-                <th class="p-3.5 w-44">原列計畫名稱</th>
-                <th class="p-3.5 w-44">116年度最新計畫名稱</th>
-                <th class="p-3.5 w-36">116年度辦理狀態</th>
-                <th class="p-3.5 w-44">116年度申請期限</th>
-                <th class="p-3.5 w-44">補助金額上限</th>
-                <th class="p-3.5 w-40">廠商自籌款比例</th>
-                <th class="p-3.5 w-56">計畫重點與補助對象</th>
-                <th class="p-3.5 w-52">執行單位與聯繫窗口</th>
-                <th class="p-3.5 w-28 text-center">官方資訊來源網址</th>
-                <th class="p-3.5 w-44">最後巡檢與異動紀錄</th>
-              </tr>
-            </thead>
-            <tbody id="plans-table-body" class="divide-y divide-slate-200 text-xs text-slate-700"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 無符合結果提示 -->
-      <div id="empty-state" class="hidden bg-white rounded-2xl p-12 text-center border border-slate-200">
-        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-          <i data-lucide="search-x" class="w-6 h-6"></i>
-        </div>
-        <h3 class="text-base font-bold text-slate-800">找不到符合條件的計畫</h3>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1">請調整狀態、類別或關鍵字搜尋條件</p>
-        <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-teal-600 text-white text-xs sm:text-sm font-semibold hover:bg-teal-700 transition cursor-pointer">
-          重設所有篩選
-        </button>
-      </div>
-    </section>
-
-    <!-- 能量登錄資源分頁（簡報第 4 頁） -->
-    <section id="energy-section" class="hidden space-y-4">
-      <div class="bg-indigo-50/90 border border-indigo-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold text-indigo-950 flex items-center gap-2">
-            <i data-lucide="award" class="w-5 h-5 text-indigo-600"></i>
-            數位服務機構能量登錄資源（簡報第 4 頁）
-          </h2>
-          <p class="text-xs sm:text-sm text-indigo-800/85 mt-1">
-            依據《數位發展部數位產業署數位服務機構能量登錄作業要點》辦理（非補助／獎勵款項），可作為技術能量盤點與投標／申請憑證。
-          </p>
-        </div>
-        <a href="https://www.adi.gov.tw/" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition">
-          <span>數位產業署官網</span>
-          <i data-lucide="external-link" class="w-4 h-4"></i>
-        </a>
-      </div>
-
-      <div id="energy-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-  </main>
-
-  <!-- 頁尾 -->
-  <footer class="bg-white border-t border-slate-200 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <div>
-        資料參考數位發展部數位產業署 DIGITAL+ 數位創新補助平台及各計畫公告，實際內容以主管機關最新公告為準。
-      </div>
-      <div class="flex items-center gap-4">
-        <a href="https://digiplus.adi.gov.tw/" target="_blank" rel="noopener noreferrer" class="hover:text-teal-700 font-medium">DIGI+ 平台</a>
-        <a href="https://moda.gov.tw/ADI/" target="_blank" rel="noopener noreferrer" class="hover:text-teal-700 font-medium">數位產業署</a>
-        <a href="https://startup.sme.gov.tw/" target="_blank" rel="noopener noreferrer" class="hover:text-teal-700 font-medium">創業圓夢網</a>
-      </div>
-    </div>
-  </footer>
-
-  <!-- 計畫詳情檢視彈窗（唯讀） -->
-  <div id="detail-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4">
-    <div onclick="closeDetailModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
-    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col z-50 overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <div class="flex items-center gap-2">
-          <span id="detail-id-badge" class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-800"></span>
-          <span id="detail-cat-badge" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200"></span>
-          <span id="detail-status-container"></span>
-        </div>
-        <button onclick="closeDetailModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 flex items-center justify-center text-slate-500 cursor-pointer" title="關閉">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <div id="detail-modal-body" class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm"></div>
-
-      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
-        <a id="detail-source-link" href="https://digiplus.adi.gov.tw/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
-          <span>前往官方公告網頁</span>
-          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-        </a>
-        <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">關閉</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // ========================================================================
-    // 【公開部署設定位】
-    // 請將 Google Apps Script 部署為「網頁應用程式」後取得的 `/exec` 網址貼入下方雙引號中，
-    // 並將此檔案重新命名為 `index.html` 上傳至 GitHub Pages，
-    // 任何人開啟公開網址時即會自動向試算表抓取最新資料，無需手動設定。
-    // ========================================================================
-    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbynWFq6CWTLnUmkryAhOO9nkbzrc6upR2JSrp-w7HvF-M3fhdQsDDbi_9ELTrF5ibW9/exec";
-
-    const STORAGE_KEY_PLANS_CACHE = 'digiplus_116_public_cache_v1';
-
-    // 內建完整 12 項補助/獎勵計畫（P01～P12，含全部 12 欄位）
-    const DEFAULT_PLANS = [
-      {
-        id: 'P01',
-        category: '一般型獎勵',
-        originalName: '數位新創應用獎勵計畫',
-        latestName: '116年度尚未公告（簡報基準：115年度）',
-        statusTag: '116年度尚未公告',
-        deadline: '116年度尚未公告（115基準：115/06/08–07/14）',
-        budgetLimit: '116年度尚未公告（115基準：獎勵每家上限 100 萬元）',
-        selfFunding: '官方未公開（依《數位發展部協助產業創新活動補助獎勵及輔導辦法》辦理）',
-        focusAndTarget: '新創國際拓展獎勵；J582/J62/J63 新創，設立未滿 8 年。',
-        contact: '官方未公開（請追蹤 DIGI+ 平台公告）',
-        sourceUrl: 'https://digiplus.adi.gov.tw/',
-        inspectionLog: '內建基準（115/12/15）：116年度尚未公告'
-      },
-      {
-        id: 'P02',
-        category: '一般型補助',
-        originalName: '數位服務創新補助計畫',
-        latestName: '116年度尚未公告（簡報基準：115年度）',
-        statusTag: '116年度尚未公告',
-        deadline: '116年度尚未公告（115基準：115/04/09–05/18）',
-        budgetLimit: '116年度尚未公告（115基準：每案上限 1,500 萬元）',
-        selfFunding: '115基準：補助款原則不超過全案總經費 50%（廠商自籌 50% 以上）',
-        focusAndTarget: '資服業創新解決方案研發；J582/J62/J63 業者。',
-        contact: '官方未公開（請追蹤 DIGI+ 平台公告）',
-        sourceUrl: 'https://digiplus.adi.gov.tw/',
-        inspectionLog: '內建基準（115/12/15）：116年度尚未公告'
-      },
-      {
-        id: 'P03',
-        category: '主題型補助',
-        originalName: 'AI 創新服務研發補助計畫',
-        latestName: '116年度尚未公告（115案期程跨至116年）',
-        statusTag: '116年度尚未公告',
-        deadline: '116年度尚未公告（115基準：115/06/25–07/24）',
-        budgetLimit: '116年度尚未公告（115基準：AI創新應用 500 萬／AI Agent整合 2,000 萬）',
-        selfFunding: '115公告基準：補助比例不得超過全案總經費 50%，其餘由申請企業自籌',
-        focusAndTarget: 'AI 創新應用／AI Agent 整合；J582/J62/J63 業者，單獨提案。',
-        contact: '116窗口官方未公開（115平台執行單位曾公告：台灣中小企業聯合輔導基金會 (02) 2396-6070）',
-        sourceUrl: 'https://digiplus.adi.gov.tw/news_new.html',
-        inspectionLog: '115年「AI創新服務應用」期程修正至 116/03/31，「AI Agent整合服務」至 116/11/16'
-      },
-      {
-        id: 'P04',
-        category: '主題型補助',
-        originalName: 'AI 領航智慧服務代理人推動計畫',
-        latestName: '116年度尚未公告（115案期程可至116/10/30）',
-        statusTag: '116年度尚未公告',
-        deadline: '116年度尚未公告（115基準：115/09/21–10/20）',
-        budgetLimit: '116年度尚未公告（115基準：每案上限 670 萬元）',
-        selfFunding: '官方未公開（116年度新簡章尚未公告）',
-        focusAndTarget: '法遵代理人／SaaS 代理人化；J582/J62/J63 且具 AI 能量。',
-        contact: '官方未公開',
-        sourceUrl: 'https://digiplus.adi.gov.tw/plan_detail.html?id=0D85F5DD-11E9-4DC5-947D-8901773333C7',
-        inspectionLog: '115年度案件執行期程可至 116/10/30，116新徵案尚未公告'
-      },
-      {
-        id: 'P05',
-        category: '主題型補助',
-        originalName: '數位環境模型生成與去偏見補助',
-        latestName: '116年度尚未公告（簡報基準：115年度）',
-        statusTag: '116年度尚未公告',
-        deadline: '116年度尚未公告（115基準：115/08/05–09/10）',
-        budgetLimit: '116年度尚未公告（115基準：每案上限 1,000 萬元）',
-        selfFunding: '官方未公開（116年度新簡章尚未公告）',
-        focusAndTarget: '去偏見／數位環境模型生成；J582/J61/J62/J63，產學場域共創。',
-        contact: '官方未公開',
-        sourceUrl: 'https://digiplus.adi.gov.tw/plan_table_newinner.html?id=19C13D58-6681-4909-A209-7AB48CA075C8',
-        inspectionLog: '116年度業務計畫提及跨部會 POC 驗證，正式徵案尚未公告'
-      },
-      {
-        id: 'P06',
-        category: '主題型補助',
-        originalName: '軍民通用資安技術研發補助計畫',
-        latestName: '116年度尚未公告（簡報基準：115年度）',
-        statusTag: '116年度尚未公告',
-        deadline: '116年度尚未公告（115基準：115/05/05–06/12）',
-        budgetLimit: '116年度尚未公告（115基準：國防 1,200 萬／一般 1,000 萬）',
-        selfFunding: '官方未公開（116年度新簡章尚未公告）',
-        focusAndTarget: '一般型主題／國防需求主題；國內登記事業，人力不得為陸籍。',
-        contact: '官方未公開',
-        sourceUrl: 'https://digiplus.adi.gov.tw/',
-        inspectionLog: '內建基準（115/12/15）：116年度尚未公告'
-      },
-      {
-        id: 'P07',
-        category: '主題型補助',
-        originalName: '零信任物聯網場域推動補助計畫',
-        latestName: '116年度尚未公告（115案期程至116/09/30）',
-        statusTag: '116年度尚未公告',
-        deadline: '116年度尚未公告（115基準：115/07/09–08/14）',
-        budgetLimit: '116年度尚未公告（115基準：每案上限 900 萬元）',
-        selfFunding: '官方未公開（116年度新簡章尚未公告）',
-        focusAndTarget: '零信任示範場域與供應鏈資安場域；業者主導，偕資安／資服業者。',
-        contact: '官方未公開',
-        sourceUrl: 'https://digiplus.adi.gov.tw/',
-        inspectionLog: '115年度案件執行期間至 116/09/30，116新徵案尚未公告'
-      },
-      {
-        id: 'P08',
-        category: '主題型補助',
-        originalName: '後量子資安解決方案研發驗證補助',
-        latestName: '116年度尚未公告（簡報基準：115年度）',
-        statusTag: '116年度尚未公告',
-        deadline: '116年度尚未公告（115基準：115/07/09–08/10）',
-        budgetLimit: '116年度尚未公告（115基準：每案上限 800 萬元）',
-        selfFunding: '官方未公開（116年度新簡章尚未公告）',
-        focusAndTarget: '關鍵基礎設施 PQC 遷移驗證；國內登記事業，須檢附場域 MOU。',
-        contact: '官方未公開',
-        sourceUrl: 'https://digiplus.adi.gov.tw/plan_table_newinner.html?id=079DD550-3CA3-42B7-BA07-248264B181F8',
-        inspectionLog: '內建基準（115/12/15）：116年度尚未公告'
-      },
-      {
-        id: 'P09',
-        category: '主題型補助',
-        originalName: '遙控無人機資安檢測補助',
-        latestName: '116年度尚未公告（115年度未見新公告）',
-        statusTag: '116年度尚未公告',
-        deadline: '116年度尚未公告（114基準：114/05/19–11/30）',
-        budgetLimit: '116年度尚未公告（114基準：檢測費 40%，上限 3.2–12.8 萬）',
-        selfFunding: '114基準：補助檢測費 40%（其餘由廠商自籌，116年度官方未公開）',
-        focusAndTarget: '國產無人機資安檢測費用；國內公司，國產無人機或群飛系統。',
-        contact: '官方未公開',
-        sourceUrl: 'https://digiplus.adi.gov.tw/',
-        inspectionLog: '簡報基準為 114 年度，115 年度未見新公告'
-      },
-      {
-        id: 'P10',
-        category: '主題型獎勵',
-        originalName: '獨立遊戲開發獎勵暨產品化加值',
-        latestName: '116年度尚未公告（114暨115合併收件）',
-        statusTag: '116年度尚未公告',
-        deadline: '116年度尚未公告（114基準：114/10/01–10/31）',
-        budgetLimit: '116年度尚未公告（114基準：開發獎勵 160/130/100 萬共16名；產品化加值 530 萬 2名）',
-        selfFunding: '屬獎勵性質（依最新公告須知為準，116年度官方未公開）',
-        focusAndTarget: '開發獎勵／產品化加值；國內公司，開發獎勵限 109 年後設立。',
-        contact: '官方未公開',
-        sourceUrl: 'https://digiplus.adi.gov.tw/',
-        inspectionLog: '114 暨 115 年度合併收件，115 年未另行徵件'
-      },
-      {
-        id: 'P11',
-        category: '其他徵案',
-        originalName: '電商 AI Agent 應用驗證',
-        latestName: '116年度尚未公告（簡報基準：115年度）',
-        statusTag: '116年度尚未公告',
-        deadline: '116年度尚未公告（115基準：115/07/30–08/21）',
-        budgetLimit: '116年度尚未公告（115基準：驗證資源每案上限 80 萬元）',
-        selfFunding: '官方未公開（116年度新簡章尚未公告）',
-        focusAndTarget: '電商場域 AI Agent 導入驗證；電商企業或 J582/J61/J62/J63 業者。',
-        contact: '官方未公開',
-        sourceUrl: 'https://digiplus.adi.gov.tw/',
-        inspectionLog: '內建基準（115/12/15）：116年度尚未公告'
-      },
-      {
-        id: 'P12',
-        category: '其他徵案',
-        originalName: '智慧雨林產業創生－健康照護領域',
-        latestName: '116年度智慧雨林產業創生計畫（含健康照護／跨領域徵案）',
-        statusTag: '徵案進行中',
-        deadline: '115/12/07–116/01/08（簡報列示）；部分領域至 116/01/20 17:00 前',
-        budgetLimit: '健康照護：示範案 650 萬／主題案 1,500 萬（製造領域：示範 500–800 萬／主題 1,000–2,000 萬）',
-        selfFunding: '補助款不得超過提案總經費 50%，自籌款至少 50% 以上（且不超過實收資本額）',
-        focusAndTarget: '示範案／主題案；J582/J61/J62/J63 偕大專校院（跨部會含中企署、國科會、數發部）。',
-        contact: '數位產業署 (02) 2380-8221（謝小姐）、台北市電腦公會 (02) 2701-9808 分機 116/113；系統諮詢：工研院 (02) 2711-5687（鄭先生）',
-        sourceUrl: 'https://startup.sme.gov.tw/home/modules/funding/detail/?sId=226',
-        inspectionLog: '已確認 116 年度徵案資訊，請依所屬領域核對截止時間'
-      }
-    ];
-
-    // 內建 6 項數位服務機構能量登錄資源（簡報第 4 頁）
-    const ENERGY_ITEMS = [
-      {
-        name: '人工智慧技術服務機構',
-        desc: '盤點國內 AI 技術與服務能量，建構 AI 產業地圖。',
-        meta: '115 年申請須知；名單更新至 115/10/15',
-        icon: 'cpu',
-        badgeColor: 'bg-violet-50 text-violet-700 border-violet-200'
-      },
-      {
-        name: '資訊服務機構服務',
-        desc: '引導數位服務機構研發方向，作為驗證實績之憑證。',
-        meta: '頁面更新 115/12/07',
-        icon: 'server',
-        badgeColor: 'bg-teal-50 text-teal-700 border-teal-200'
-      },
-      {
-        name: '資訊安全服務機構',
-        desc: '盤點資安業者技術能量；可併同申請資通安全自主產品認定。',
-        meta: '115 年申請須知',
-        icon: 'shield',
-        badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200'
-      },
-      {
-        name: '資料經濟服務機構',
-        desc: '盤點資料經濟服務能量，建構資料經濟生態系產業地圖。',
-        meta: '115 年申請須知；名單更新至 115/10/02',
-        icon: 'database',
-        badgeColor: 'bg-sky-50 text-sky-700 border-sky-200'
-      },
-      {
-        name: '電子簽章解決方案服務',
-        desc: '盤點國內電子簽章技術服務能量。',
-        meta: '申請須知 115/08/07 版',
-        icon: 'file-signature',
-        badgeColor: 'bg-amber-50 text-amber-700 border-amber-200'
-      },
-      {
-        name: '第三方支付服務洗錢防制及服務',
-        desc: '依洗錢防制法第 6 條第 3 項，第三方支付業者辦理能量登錄。',
-        meta: '名單更新至 115/12/11',
-        icon: 'credit-card',
-        badgeColor: 'bg-rose-50 text-rose-700 border-rose-200'
-      }
-    ];
-
-    // 應用程式狀態
-    let plansData = [];
-    let currentTab = 'plans'; // 'plans' | 'energy'
-    let currentView = 'card'; // 'card' | 'table'
-    let activeStatusFilter = 'ALL';
-    let activeCategoryFilter = 'ALL';
-
-    function getConfiguredApiUrl() {
-      return (DEFAULT_API_URL || '').trim();
-    }
-
-    function initDashboard() {
-      const apiUrl = getConfiguredApiUrl();
-      const hintEl = document.getElementById('sync-guide-hint');
-
-      if (!apiUrl) {
-        setSyncBadge('offline', '內建基準資料（待設定 DEFAULT_API_URL）');
-        hintEl.innerHTML = '提示：於程式碼頂部 <code class="px-1.5 py-0.5 bg-slate-200/80 rounded text-slate-700 font-mono">DEFAULT_API_URL</code> 填入 Apps Script <code class="font-mono">/exec</code> 網址即可啟用自動同步';
-        plansData = cloneDefaultPlans();
-      } else {
-        hintEl.textContent = '已綁定雲端試算表資料源，開啟頁面自動同步最新進度';
-        // 優先載入上次快取以達秒開體驗，同時在背景向雲端抓取最新資料
-        const cached = localStorage.getItem(STORAGE_KEY_PLANS_CACHE);
-        if (cached) {
-          try {
-            const parsed = JSON.parse(cached);
-            if (Array.isArray(parsed.plans) && parsed.plans.length > 0) {
-              plansData = parsed.plans;
-              if (parsed.updatedAt) {
-                document.getElementById('last-updated-label').textContent = `｜快取時間：${parsed.updatedAt}`;
-              }
-            } else {
-              plansData = cloneDefaultPlans();
-            }
-          } catch (_) {
-            plansData = cloneDefaultPlans();
-          }
-        } else {
-          plansData = cloneDefaultPlans();
-        }
-      }
-
-      updateKPIs();
-      renderPlans();
-      renderEnergyGrid();
-      lucide.createIcons();
-
-      if (apiUrl) {
-        syncFromCloud(false);
-      }
-    }
-
-    function cloneDefaultPlans() {
-      return JSON.parse(JSON.stringify(DEFAULT_PLANS));
-    }
-
-    function savePlansCache(plans, updatedAt) {
-      try {
-        localStorage.setItem(STORAGE_KEY_PLANS_CACHE, JSON.stringify({
-          plans,
-          updatedAt: updatedAt || getNowString()
-        }));
-      } catch (_) {}
-    }
-
-    // ========================================================================
-    // 雲端同步邏輯
-    // ========================================================================
-    function normalizePlanRecord(raw, index) {
-      const pick = (...keys) => {
-        for (const k of keys) {
-          if (raw[k] !== undefined && raw[k] !== null && String(raw[k]).trim() !== '') {
-            return String(raw[k]).trim();
-          }
-        }
-        return '';
-      };
-
-      const fallback = DEFAULT_PLANS[index] || {};
-      return {
-        id: pick('ID', 'id') || fallback.id || `P${String(index + 1).padStart(2, '0')}`,
-        category: pick('類別', 'category') || fallback.category || '一般型補助',
-        originalName: pick('原列計畫名稱', '簡報原列計畫名稱', 'originalName') || fallback.originalName || '未命名計畫',
-        latestName: pick('116年度最新計畫名稱', '116年度最新名稱', 'latestName') || fallback.latestName || '116年度尚未公告',
-        statusTag: normalizeStatusTag(pick('116年度辦理狀態', 'statusTag') || fallback.statusTag || '116年度尚未公告'),
-        deadline: pick('116年度申請期限', 'deadline') || fallback.deadline || '116年度尚未公告',
-        budgetLimit: pick('補助金額上限', 'budgetLimit') || fallback.budgetLimit || '官方未公開',
-        selfFunding: pick('廠商自籌款比例', 'selfFunding') || fallback.selfFunding || '官方未公開',
-        focusAndTarget: pick('計畫重點與補助對象', 'focusAndTarget') || fallback.focusAndTarget || '',
-        contact: pick('執行單位與聯繫窗口', 'contact') || fallback.contact || '官方未公開',
-        sourceUrl: pick('官方資訊來源網址', 'sourceUrl') || fallback.sourceUrl || 'https://digiplus.adi.gov.tw/',
-        inspectionLog: pick('最後巡檢與異動紀錄', 'inspectionLog') || fallback.inspectionLog || `雲端同步：${getNowString()}`
-      };
-    }
-
-    function normalizeStatusTag(rawStatus) {
-      const s = String(rawStatus || '');
-      if (s.includes('進行中') || s.includes('受理')) return '徵案進行中';
-      if (s.includes('截止')) return '已截止';
-      if (s.includes('停辦') || s.includes('整併')) return '停辦';
-      return '116年度尚未公告';
-    }
-
-    async function fetchRemotePlans(apiUrl) {
-      const sep = apiUrl.includes('?') ? '&' : '?';
-      const targetUrl = `${apiUrl}${sep}_t=${Date.now()}`;
-      const resp = await fetch(targetUrl, { method: 'GET', redirect: 'follow' });
-      if (!resp.ok) {
-        throw new Error(`HTTP 狀態碼 ${resp.status}`);
-      }
-      const json = await resp.json();
-
-      let rawList = [];
-      let updatedAt = getNowString();
-
-      if (Array.isArray(json)) {
-        rawList = json;
-      } else if (json && Array.isArray(json.plans)) {
-        rawList = json.plans;
-        if (json.updatedAt) updatedAt = String(json.updatedAt);
-      } else if (json && Array.isArray(json.data)) {
-        rawList = json.data;
-        if (json.updatedAt) updatedAt = String(json.updatedAt);
-      } else {
-        throw new Error('回傳 JSON 格式不符合預期');
-      }
-
-      const normalized = rawList.map((item, idx) => normalizePlanRecord(item, idx));
-      return { plans: normalized, updatedAt };
-    }
-
-    async function syncFromCloud(showNotification = true) {
-      const apiUrl = getConfiguredApiUrl();
-      if (!apiUrl) {
-        setSyncBadge('offline', '內建基準資料（待設定 DEFAULT_API_URL）');
-        if (showNotification) {
-          showToast('目前為內建基準資料模式（如需自動同步，請於程式碼填入 DEFAULT_API_URL）', 'info');
-        }
-        return false;
-      }
-
-      const iconEl = document.getElementById('sync-icon');
-      if (iconEl) iconEl.classList.add('animate-spin');
-      setSyncBadge('syncing', '正在同步雲端最新資料...');
-
-      try {
-        const result = await fetchRemotePlans(apiUrl);
-        if (result.plans.length > 0) {
-          plansData = result.plans;
-          savePlansCache(plansData, result.updatedAt);
-          document.getElementById('last-updated-label').textContent = `｜最後更新：${result.updatedAt}`;
-          updateKPIs();
-          renderPlans();
-        }
-        setSyncBadge('synced', `已連線雲端即時資料（${result.updatedAt}）`);
-        if (showNotification) {
-          showToast(`已同步最新資料（共 ${result.plans.length} 筆計畫）`, 'success');
-        }
-        return true;
-      } catch (err) {
-        setSyncBadge('error', '雲端連線異常（顯示快取／內建資料）');
-        if (showNotification) {
-          showToast(`資料同步失敗：${err.message}`, 'error');
-        }
-        return false;
-      } finally {
-        if (iconEl) iconEl.classList.remove('animate-spin');
-        lucide.createIcons();
-      }
-    }
-
-    function setSyncBadge(state, text) {
-      const badge = document.getElementById('sync-status-badge');
-      const label = document.getElementById('sync-status-text');
-      label.textContent = text;
-
-      if (state === 'synced') {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-xs font-semibold text-emerald-100';
-      } else if (state === 'syncing') {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-400/20 border border-sky-300/40 text-xs font-semibold text-sky-100';
-      } else if (state === 'error') {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-400/25 border border-rose-300/40 text-xs font-semibold text-rose-100';
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-medium text-slate-100';
-      }
-    }
-
-    // ========================================================================
-    // 分頁、視圖、篩選與渲染
-    // ========================================================================
-    function updateKPIs() {
-      const total = plansData.length;
-      const active = plansData.filter(p => p.statusTag === '徵案進行中').length;
-      const pending = plansData.filter(p => p.statusTag === '116年度尚未公告').length;
-
-      document.getElementById('kpi-total').textContent = total;
-      document.getElementById('kpi-active').textContent = active;
-      document.getElementById('kpi-pending').textContent = pending;
-      document.getElementById('kpi-energy').textContent = ENERGY_ITEMS.length;
-      document.getElementById('tab-plans-count').textContent = total;
-    }
-
-    function switchMainTab(tab) {
-      currentTab = tab;
-      const tabPlans = document.getElementById('tab-plans');
-      const tabEnergy = document.getElementById('tab-energy');
-      const plansSection = document.getElementById('plans-section');
-      const filterBar = document.getElementById('filter-bar');
-      const viewSwitcher = document.getElementById('view-switcher');
-      const energySection = document.getElementById('energy-section');
-
-      if (tab === 'plans') {
-        tabPlans.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 text-white shadow-xs transition cursor-pointer';
-        tabEnergy.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer';
-        plansSection.classList.remove('hidden');
-        filterBar.classList.remove('hidden');
-        viewSwitcher.classList.remove('hidden');
-        energySection.classList.add('hidden');
-      } else {
-        tabEnergy.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-xs transition cursor-pointer';
-        tabPlans.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer';
-        plansSection.classList.add('hidden');
-        filterBar.classList.add('hidden');
-        viewSwitcher.classList.add('hidden');
-        energySection.classList.remove('hidden');
-      }
-      lucide.createIcons();
-    }
-
-    function switchViewMode(view) {
-      currentView = view;
-      const btnCard = document.getElementById('btn-view-card');
-      const btnTable = document.getElementById('btn-view-table');
-      const cardGrid = document.getElementById('plans-card-grid');
-      const tableWrapper = document.getElementById('plans-table-wrapper');
-
-      if (view === 'card') {
-        btnCard.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-xs transition cursor-pointer';
-        btnTable.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-        cardGrid.classList.remove('hidden');
-        tableWrapper.classList.add('hidden');
-      } else {
-        btnTable.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-xs transition cursor-pointer';
-        btnCard.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-        cardGrid.classList.add('hidden');
-        tableWrapper.classList.remove('hidden');
-      }
-      lucide.createIcons();
-    }
-
-    function setStatusFilter(status) {
-      activeStatusFilter = status;
-      document.querySelectorAll('.status-pill').forEach(btn => {
-        if (btn.dataset.status === status) {
-          btn.className = 'status-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white transition cursor-pointer';
-        } else {
-          btn.className = 'status-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
-        }
-      });
-      renderPlans();
-    }
-
-    function quickFilterStatus(status) {
-      switchMainTab('plans');
-      setStatusFilter(status);
-    }
-
-    function setCategoryFilter(category) {
-      activeCategoryFilter = category;
-      document.querySelectorAll('.cat-pill').forEach(btn => {
-        if (btn.dataset.category === category) {
-          btn.className = 'cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-600 text-white transition cursor-pointer';
-        } else {
-          btn.className = 'cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
-        }
-      });
-      renderPlans();
-    }
-
-    function clearSearch() {
-      document.getElementById('search-input').value = '';
-      renderPlans();
-    }
-
-    function resetFilters() {
-      document.getElementById('search-input').value = '';
-      setStatusFilter('ALL');
-      setCategoryFilter('ALL');
-    }
-
-    function getFilteredPlans() {
-      const kw = document.getElementById('search-input').value.trim().toLowerCase();
-      document.getElementById('clear-search-btn').classList.toggle('hidden', !kw);
-
-      return plansData.filter(p => {
-        const statusOk = activeStatusFilter === 'ALL' || p.statusTag === activeStatusFilter;
-        const catOk = activeCategoryFilter === 'ALL' || p.category === activeCategoryFilter;
-        if (!statusOk || !catOk) return false;
-        if (!kw) return true;
-
-        const haystack = [
-          p.id,
-          p.category,
-          p.originalName,
-          p.latestName,
-          p.statusTag,
-          p.deadline,
-          p.budgetLimit,
-          p.selfFunding,
-          p.focusAndTarget,
-          p.contact,
-          p.inspectionLog
-        ].join(' ').toLowerCase();
-
-        return haystack.includes(kw);
-      });
-    }
-
-    function getStatusBadge(statusTag) {
-      if (statusTag === '徵案進行中') {
-        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>徵案進行中</span>`;
-      }
-      if (statusTag === '已截止') {
-        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700">已截止</span>`;
-      }
-      if (statusTag === '停辦') {
-        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800 border border-rose-200">停辦</span>`;
-      }
-      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">116年度尚未公告</span>`;
-    }
-
-    function renderPlans() {
-      const list = getFilteredPlans();
-      document.getElementById('filtered-count').textContent = list.length;
-
-      const cardGrid = document.getElementById('plans-card-grid');
-      const tableBody = document.getElementById('plans-table-body');
-      const emptyState = document.getElementById('empty-state');
-
-      if (list.length === 0) {
-        cardGrid.innerHTML = '';
-        tableBody.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-
-      cardGrid.innerHTML = list.map(p => {
-        const isActive = p.statusTag === '徵案進行中';
-        const cardBorder = isActive ? 'border-emerald-400 ring-2 ring-emerald-500/15' : 'border-slate-200/90 hover:border-teal-400';
-
-        return `
-          <article class="bg-white rounded-2xl border ${cardBorder} shadow-xs hover:shadow-md transition flex flex-col justify-between overflow-hidden">
-            <div>
-              <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-start justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">${escapeHTML(p.id)}</span>
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">${escapeHTML(p.category)}</span>
-                  ${getStatusBadge(p.statusTag)}
-                </div>
-                <button onclick="openDetailModal('${escapeAttr(p.id)}')" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-600 text-slate-700 hover:text-white text-xs font-semibold transition cursor-pointer" title="檢視完整 12 欄位詳情">
-                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                  <span>詳情</span>
-                </button>
-              </div>
-
-              <div class="px-5 pt-3.5 pb-2">
-                <h3 class="text-base font-bold text-slate-900 leading-snug">${escapeHTML(p.originalName)}</h3>
-                <p class="text-xs text-slate-500 mt-1">${escapeHTML(p.latestName)}</p>
-              </div>
-
-              <div class="px-5 py-2 space-y-2.5 text-xs">
-                <div class="bg-slate-50 rounded-xl p-3 space-y-2 border border-slate-100">
-                  <div>
-                    <span class="text-slate-400 block text-[11px]">116年度申請期限</span>
-                    <span class="font-semibold text-slate-800">${escapeHTML(p.deadline)}</span>
-                  </div>
-                  <div>
-                    <span class="text-slate-400 block text-[11px]">補助金額上限</span>
-                    <span class="font-semibold text-slate-800">${escapeHTML(p.budgetLimit)}</span>
-                  </div>
-                  <div>
-                    <span class="text-slate-400 block text-[11px]">廠商自籌款比例</span>
-                    <span class="text-slate-700">${escapeHTML(p.selfFunding)}</span>
-                  </div>
-                </div>
-
-                <div>
-                  <span class="font-bold text-slate-700">計畫重點與補助對象：</span>
-                  <span class="text-slate-600 leading-relaxed">${escapeHTML(p.focusAndTarget)}</span>
-                </div>
-
-                <div>
-                  <span class="font-bold text-slate-700">執行單位與聯繫窗口：</span>
-                  <span class="text-slate-600 leading-relaxed">${escapeHTML(p.contact)}</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="px-5 py-3 mt-3 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-500">
-              <span class="truncate" title="${escapeAttr(p.inspectionLog)}">${escapeHTML(p.inspectionLog)}</span>
-              <a href="${escapeAttr(p.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1 font-semibold text-teal-700 hover:text-teal-900">
-                <span>官方來源</span>
-                <i data-lucide="external-link" class="w-3 h-3"></i>
-              </a>
-            </div>
-          </article>
-        `;
-      }).join('');
-
-      tableBody.innerHTML = list.map(p => `
-        <tr class="hover:bg-slate-50/90 align-top group">
-          <td class="p-3.5 font-bold text-slate-700 sticky-col bg-white group-hover:bg-slate-50 border-r border-slate-200">${escapeHTML(p.id)}</td>
-          <td class="p-3.5 font-semibold text-teal-700">${escapeHTML(p.category)}</td>
-          <td class="p-3.5 font-bold text-slate-900">${escapeHTML(p.originalName)}</td>
-          <td class="p-3.5 text-slate-700">${escapeHTML(p.latestName)}</td>
-          <td class="p-3.5">${getStatusBadge(p.statusTag)}</td>
-          <td class="p-3.5 font-medium text-slate-800">${escapeHTML(p.deadline)}</td>
-          <td class="p-3.5 font-medium text-slate-800">${escapeHTML(p.budgetLimit)}</td>
-          <td class="p-3.5 text-slate-700">${escapeHTML(p.selfFunding)}</td>
-          <td class="p-3.5 text-slate-700 leading-relaxed">${escapeHTML(p.focusAndTarget)}</td>
-          <td class="p-3.5 text-slate-700 leading-relaxed">${escapeHTML(p.contact)}</td>
-          <td class="p-3.5 text-center">
-            <a href="${escapeAttr(p.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-600 hover:text-white font-semibold transition">
-              <span>開啟連結</span>
-              <i data-lucide="external-link" class="w-3 h-3"></i>
-            </a>
-          </td>
-          <td class="p-3.5 text-slate-600 leading-relaxed">${escapeHTML(p.inspectionLog)}</td>
-        </tr>
-      `).join('');
-
-      lucide.createIcons();
-    }
-
-    function renderEnergyGrid() {
-      const grid = document.getElementById('energy-grid');
-      grid.innerHTML = ENERGY_ITEMS.map(item => `
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
-          <div>
-            <div class="flex items-center gap-3 mb-3">
-              <div class="w-10 h-10 rounded-xl ${item.badgeColor} border flex items-center justify-center shrink-0">
-                <i data-lucide="${item.icon}" class="w-5 h-5"></i>
-              </div>
-              <h3 class="text-base font-bold text-slate-900">${escapeHTML(item.name)}</h3>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHTML(item.desc)}</p>
-          </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 font-medium">
-            ${escapeHTML(item.meta)}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // ========================================================================
-    // 唯讀詳情 Modal
-    // ========================================================================
-    function openDetailModal(planId) {
-      const plan = plansData.find(p => p.id === planId);
-      if (!plan) return;
-
-      document.getElementById('detail-id-badge').textContent = plan.id;
-      document.getElementById('detail-cat-badge').textContent = plan.category;
-      document.getElementById('detail-status-container').innerHTML = getStatusBadge(plan.statusTag);
-      document.getElementById('detail-source-link').href = plan.sourceUrl || 'https://digiplus.adi.gov.tw/';
-
-      const rows = [
-        { label: '簡報原列計畫名稱', value: plan.originalName },
-        { label: '116年度最新計畫名稱', value: plan.latestName },
-        { label: '116年度申請期限', value: plan.deadline },
-        { label: '補助金額上限', value: plan.budgetLimit },
-        { label: '廠商自籌款比例', value: plan.selfFunding },
-        { label: '計畫重點與補助對象', value: plan.focusAndTarget },
-        { label: '執行單位與聯繫窗口', value: plan.contact },
-        { label: '最後巡檢與異動紀錄', value: plan.inspectionLog }
-      ];
-
-      document.getElementById('detail-modal-body').innerHTML = rows.map(r => `
-        <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-          <div class="text-[11px] font-bold text-slate-500 mb-0.5">${escapeHTML(r.label)}</div>
-          <div class="text-slate-900 font-medium leading-relaxed">${escapeHTML(r.value)}</div>
-        </div>
-      `).join('');
-
-      const modal = document.getElementById('detail-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lucide.createIcons();
-    }
-
-    function closeDetailModal() {
-      const modal = document.getElementById('detail-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // ========================================================================
-    // CSV 匯出（含 UTF-8 BOM \uFEFF，Excel 開啟中文不亂碼）
-    // ========================================================================
-    function exportCSV() {
-      const headers = [
-        'ID',
-        '類別',
-        '原列計畫名稱',
-        '116年度最新計畫名稱',
-        '116年度辦理狀態',
-        '116年度申請期限',
-        '補助金額上限',
-        '廠商自籌款比例',
-        '計畫重點與補助對象',
-        '執行單位與聯繫窗口',
-        '官方資訊來源網址',
-        '最後巡檢與異動紀錄'
-      ];
-
-      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const lines = [
-        headers.map(esc).join(','),
-        ...plansData.map(p => [
-          p.id,
-          p.category,
-          p.originalName,
-          p.latestName,
-          p.statusTag,
-          p.deadline,
-          p.budgetLimit,
-          p.selfFunding,
-          p.focusAndTarget,
-          p.contact,
-          p.sourceUrl,
-          p.inspectionLog
-        ].map(esc).join(','))
-      ];
-
-      const csvWithBom = '\uFEFF' + lines.join('\r\n');
-      const blob = new Blob([csvWithBom], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `數位產業署_DIGITAL+_116年度補助計畫追蹤總表.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      showToast('已匯出 CSV（含 UTF-8 BOM，Excel 開啟中文不亂碼）', 'success');
-    }
-
-    // ========================================================================
-    // 工具函式
-    // ========================================================================
-    function getNowString() {
-      const d = new Date();
-      const pad = (n) => String(n).padStart(2, '0');
-      return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function escapeHTML(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function escapeAttr(str) {
-      return escapeHTML(str);
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      let style = 'bg-slate-900 text-white border-emerald-400';
-      if (type === 'error') style = 'bg-rose-950 text-rose-50 border-rose-400';
-      else if (type === 'info') style = 'bg-slate-800 text-slate-100 border-sky-400';
-
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl border-l-4 shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 ${style}`;
-      el.textContent = message;
-      container.appendChild(el);
-
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-6px)';
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
-    }
-
-    window.addEventListener('DOMContentLoaded', initDashboard);
-  </script>
+<body>
+<header class="topbar">
+<div class="topbar-in">
+<div>
+<div class="eyebrow">數位發展部・數位產業署 MODA ADI</div>
+<h1>116 年度補助計畫追蹤查詢儀表板</h1>
+<p class="subtitle">整合補助與獎勵計畫、申請期限、補助上限、自籌比例、聯繫窗口與能量登錄資源。尚未公告者以簡報基準（115 年度等）標示，實際內容以官方公告為準。</p>
+<div class="fresh" aria-label="資料時間說明">
+<span>資料基準：116 年度計畫清單（12 筆）</span>
+<span>本頁整理：2026-12-15</span>
+<span>巡檢狀態：尚未執行自動巡檢（P12 已確認徵案資訊）</span>
+</div>
+</div>
+<div class="top-actions">
+<button class="ghost-btn" id="themeBtn" type="button" aria-pressed="false">深色模式</button>
+<a class="ghost-btn" style="text-decoration:none;display:inline-flex;align-items:center;min-height:38px" href="https://digiplus.adi.gov.tw/" target="_blank" rel="noopener">DIGI+ 官方平台 ↗</a>
+</div>
+</div>
+</header>
+
+<main class="wrap">
+<!-- KPI -->
+<div class="kpis" role="group" aria-label="計畫統計，點選可篩選">
+<button class="kpi" id="kpiAll" type="button" aria-pressed="true">
+<div class="num">12</div><div class="lbl">補助計畫總數</div>
+<div class="hint">點選顯示全部計畫</div><div class="bar"><i style="width:100%"></i></div>
+</button>
+<button class="kpi k-active" id="kpiActive" type="button" aria-pressed="false">
+<div class="num">1</div><div class="lbl">徵案進行中</div>
+<div class="hint">智慧雨林產業創生（P12）</div><div class="bar"><i style="width:8.3%"></i></div>
+</button>
+<button class="kpi k-pending" id="kpiPending" type="button" aria-pressed="false">
+<div class="num">11</div><div class="lbl">116 年度尚未公告</div>
+<div class="hint">以簡報基準先行追蹤</div><div class="bar"><i style="width:91.7%"></i></div>
+</button>
+<button class="kpi k-energy" id="kpiEnergy" type="button" aria-pressed="false">
+<div class="num">6</div><div class="lbl">能量登錄類別</div>
+<div class="hint">點選前往能量登錄區</div><div class="bar"><i style="width:50%"></i></div>
+</button>
+</div>
+
+<!-- Toolbar -->
+<div class="panel toolbar" aria-label="搜尋與篩選工具列">
+<div class="search-row">
+<label class="search-box">
+<span aria-hidden="true">🔍</span>
+<span class="sr-only">關鍵字搜尋</span>
+<input id="searchInput" type="search" placeholder="搜尋計畫名稱、對象、窗口…（例如：AI、資安、遊戲）" autocomplete="off">
+<button class="clear-btn" id="clearSearch" type="button" hidden>清除</button>
+</label>
+<label class="sr-only" for="sortSelect">排序方式</label>
+<select id="sortSelect">
+<option value="id">排序：編號</option>
+<option value="deadline">排序：申請截止日</option>
+<option value="amount">排序：補助上限金額</option>
+<option value="category">排序：類別</option>
+</select>
+<button class="btn" id="sortDir" type="button" aria-pressed="false" title="切換排序方向">升冪 ↑</button>
+<div class="seg" role="group" aria-label="檢視方式">
+<button id="viewCards" type="button" aria-pressed="true">卡片</button>
+<button id="viewTable" type="button" aria-pressed="false">12 欄總表</button>
+</div>
+</div>
+<div class="filter-group" id="statusFilters" role="group" aria-label="依辦理狀態篩選（可多選）">
+<span class="glabel">辦理狀態</span>
+</div>
+<div class="filter-group" id="catFilters" role="group" aria-label="依類別篩選（可多選）">
+<span class="glabel">計畫類別</span>
+</div>
+<div class="result-row">
+<span class="result-count" aria-live="polite">顯示 <b id="resultCount">12</b> / 12 筆</span>
+<button class="btn" id="favOnly" type="button" aria-pressed="false">★ 只看收藏（<span id="favCount">0</span>）</button>
+<button class="btn" id="resetFilters" type="button">重設篩選</button>
+<span class="spacer"></span>
+<button class="btn" id="exportFiltered" type="button">匯出目前結果 CSV</button>
+<button class="btn" id="exportAll" type="button">匯出全部 CSV</button>
+<button class="btn" id="icsBtn" type="button">收藏截止提醒.ics</button>
+<button class="btn" id="printBtn" type="button" aria-pressed="false">列印版面</button>
+</div>
+</div>
+
+<div id="results"></div>
+
+<!-- Charts -->
+<section class="block" id="charts" aria-labelledby="chartsH">
+<h2 id="chartsH">統計分析</h2>
+<p class="desc">依 12 筆計畫清單即時計算；補助上限取各計畫各方案中的最大值（簡報基準），尚未公告者僅供規劃參考。</p>
+<div class="chart-grid">
+<div class="chart-card"><h3>類別分佈</h3><div id="catChart"></div></div>
+<div class="chart-card"><h3>辦理狀態分佈</h3><div id="statusChart"></div></div>
+<div class="chart-card wide"><h3>補助上限比較（萬元，取各方案最大值）</h3><div id="amtChart"></div>
+<p class="note">P09 為檢測費補助（上限 3.2–12.8 萬元）、P10 取產品化加值 530 萬元（開發獎勵 160/130/100 萬元）；P03 AI Agent 整合上限 2,000 萬元、P12 製造領域主題案上限 2,000 萬元為最高。金額皆為簡報基準，116 年度正式公告可能調整。</p></div>
+<div class="chart-card wide"><h3>申請期限時間軸（基準月份）與截止倒數</h3><div id="tlChart"></div>
+<p class="note">橫軸為月份（1–12 月）；尚未公告者顯示簡報基準收件月份，綠色為徵案進行中之實際收件期間。倒數天數依今日日期即時計算。</p></div>
+</div>
+</section>
+
+<!-- Energy -->
+<section class="block" id="energy" aria-labelledby="energyH">
+<h2 id="energyH">能量登錄（6 類）</h2>
+<p class="desc">數位產業署能量登錄制度協助業者建立可被政府與企業採購參考的服務能量證明，登錄類別與申請方式以官方網站公告為準。</p>
+<div class="panel" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<label class="search-box" style="flex:1 1 260px">
+<span aria-hidden="true">🔍</span><span class="sr-only">搜尋能量登錄類別</span>
+<input id="energySearch" type="search" placeholder="搜尋能量登錄類別…（例如：雲端、資安）" autocomplete="off">
+<button class="clear-btn" id="clearEnergy" type="button" hidden>清除</button>
+</label>
+<span class="result-count" aria-live="polite">顯示 <b id="energyCount">6</b> / 6 類</span>
+<a class="btn primary" href="https://dser.adi.gov.tw/" target="_blank" rel="noopener">能量登錄官方網站 ↗</a>
+</div>
+<div class="energy-grid" id="energyGrid"></div>
+</section>
+
+<!-- Sources -->
+<section class="block" id="sources" aria-labelledby="sourcesH">
+<h2 id="sourcesH">資料來源與更新說明</h2>
+<p class="desc">本頁為公開查詢整理版，計畫內容以各官方來源最新公告為準；三種時間分開標示，避免混淆。</p>
+<div class="src-grid">
+<div class="src-card"><h3>資料更新時間</h3>
+<p>計畫清單基準為 116 年度 12 筆計畫（P01–P12），其中 11 筆 116 年度尚未公告、以簡報基準（多為 115 年度）標示；P12 智慧雨林產業創生已確認 116 年度徵案資訊，收件至 116/01/20 17:00。本頁整理日期：2026-12-15。</p></div>
+<div class="src-card"><h3>同步時間</h3>
+<p>本頁為靜態整理版，資料內嵌於頁面、不自動連線同步官方資料庫；官方公告異動時需重新整理本頁資料。查詢最新狀態請至下方官方連結。</p></div>
+<div class="src-card"><h3>巡檢時間</h3>
+<p>各計畫「最後巡檢與異動紀錄」欄位目前多為「尚未執行自動巡檢」，P12 為「已確認 116 年度徵案資訊」。建議於預估公告月份前後主動至官方平台確認。</p></div>
+<div class="src-card"><h3>官方連結</h3>
+<p>以下連結皆於新分頁開啟：</p>
+<p>
+<a href="https://digiplus.adi.gov.tw/" target="_blank" rel="noopener">DIGI+ 數位產業補助平台 ↗</a><br>
+<a href="https://moda.gov.tw/ADI/" target="_blank" rel="noopener">數位產業署（MODA ADI）↗</a><br>
+<a href="https://startup.sme.gov.tw/" target="_blank" rel="noopener">創業圓夢網 ↗</a><br>
+<a href="https://dser.adi.gov.tw/" target="_blank" rel="noopener">能量登錄官方網站 ↗</a>
+</p></div>
+</div>
+</section>
+
+<footer>
+本頁整理自數位產業署公開資訊與簡報基準資料，僅供查詢追蹤參考，不具官方效力；補助資格、金額、期限與申請方式以各計畫正式公告及官方平台為準。
+</footer>
+</main>
+
+<!-- detail modal -->
+<div class="overlay" id="overlay">
+<div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+<div class="dialog-head">
+<h2 id="dialogTitle"></h2>
+<button class="close-x" id="dialogClose" type="button" aria-label="關閉詳情">✕</button>
+</div>
+<div id="dialogBody"></div>
+<div class="dialog-actions" id="dialogActions"></div>
+</div>
+</div>
+
+<div class="compare-bar" id="compareBar" role="region" aria-label="計畫比較">
+<span id="compareText"></span>
+<button class="btn" id="compareGo" type="button">開始比較</button>
+<button class="btn plain" id="compareClear" type="button">清除勾選</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+var PLANS = [{"ID": "P01", "類別": "一般型獎勵", "原列計畫名稱": "數位新創應用獎勵計畫", "116年度最新計畫名稱": "116年度尚未公告（簡報基準：115年度）", "116年度辦理狀態": "116年度尚未公告", "116年度申請期限": "116年度尚未公告（簡報基準：115/06/08–07/14）", "補助金額上限": "116年度尚未公告（簡報基準：獎勵每家上限 100 萬元）", "廠商自籌款比例": "官方未公開（依數發部補助獎勵辦法規定辦理）", "計畫重點與補助對象": "新創國際拓展獎勵；J582/J62/J63 新創，設立未滿 8 年", "執行單位與聯繫窗口": "官方未公開", "官方資訊來源網址": "https://digiplus.adi.gov.tw/", "最後巡檢與異動紀錄": "尚未執行自動巡檢"}, {"ID": "P02", "類別": "一般型補助", "原列計畫名稱": "數位服務創新補助計畫", "116年度最新計畫名稱": "116年度尚未公告（簡報基準：115年度）", "116年度辦理狀態": "116年度尚未公告", "116年度申請期限": "116年度尚未公告（簡報基準：115/04/09–05/18）", "補助金額上限": "116年度尚未公告（簡報基準：每案上限 1,500 萬元）", "廠商自籌款比例": "官方未公開（簡報基準：補助款原則不超過全案總經費 50%）", "計畫重點與補助對象": "資服業創新解決方案研發；J582/J62/J63 業者", "執行單位與聯繫窗口": "官方未公開", "官方資訊來源網址": "https://digiplus.adi.gov.tw/", "最後巡檢與異動紀錄": "尚未執行自動巡檢"}, {"ID": "P03", "類別": "主題型補助", "原列計畫名稱": "AI 創新服務研發補助計畫", "116年度最新計畫名稱": "116年度尚未公告（115年案執行期程跨至116年）", "116年度辦理狀態": "116年度尚未公告", "116年度申請期限": "116年度尚未公告（簡報基準：115/06/25–07/24）", "補助金額上限": "116年度尚未公告（簡報基準：AI創新應用 500 萬／AI Agent 整合 2,000 萬）", "廠商自籌款比例": "115年基準：補助不得超過總經費 50%，其餘企業自籌", "計畫重點與補助對象": "AI 創新應用／AI Agent 整合；J582/J62/J63 業者單獨提案", "執行單位與聯繫窗口": "官方未公開（平台曾公告：台灣中小企業聯合輔導基金會 (02) 2396-6070）", "官方資訊來源網址": "https://digiplus.adi.gov.tw/news_new.html", "最後巡檢與異動紀錄": "尚未執行自動巡檢"}, {"ID": "P04", "類別": "主題型補助", "原列計畫名稱": "AI 領航智慧服務代理人推動計畫", "116年度最新計畫名稱": "116年度尚未公告（115年案執行期程至116/10/30）", "116年度辦理狀態": "116年度尚未公告", "116年度申請期限": "116年度尚未公告（簡報基準：115/09/21–10/20）", "補助金額上限": "116年度尚未公告（簡報基準：每案上限 670 萬元）", "廠商自籌款比例": "官方未公開", "計畫重點與補助對象": "法遵代理人／SaaS 代理人化；J582/J62/J63 且具 AI 能量", "執行單位與聯繫窗口": "官方未公開", "官方資訊來源網址": "https://digiplus.adi.gov.tw/plan_detail.html?id=0D85F5DD-11E9-4DC5-947D-8901773333C7", "最後巡檢與異動紀錄": "尚未執行自動巡檢"}, {"ID": "P05", "類別": "主題型補助", "原列計畫名稱": "數位環境模型生成與去偏見補助", "116年度最新計畫名稱": "116年度尚未公告（簡報基準：115年度）", "116年度辦理狀態": "116年度尚未公告", "116年度申請期限": "116年度尚未公告（簡報基準：115/08/05–09/10）", "補助金額上限": "116年度尚未公告（簡報基準：每案上限 1,000 萬元）", "廠商自籌款比例": "官方未公開", "計畫重點與補助對象": "去偏見／數位環境模型生成；J582/J61/J62/J63 產學場域共創", "執行單位與聯繫窗口": "官方未公開", "官方資訊來源網址": "https://digiplus.adi.gov.tw/plan_table_newinner.html?id=19C13D58-6681-4909-A209-7AB48CA075C8", "最後巡檢與異動紀錄": "尚未執行自動巡檢"}, {"ID": "P06", "類別": "主題型補助", "原列計畫名稱": "軍民通用資安技術研發補助計畫", "116年度最新計畫名稱": "116年度尚未公告（簡報基準：115年度）", "116年度辦理狀態": "116年度尚未公告", "116年度申請期限": "116年度尚未公告（簡報基準：115/05/05–06/12）", "補助金額上限": "116年度尚未公告（簡報基準：國防 1,200 萬／一般 1,000 萬）", "廠商自籌款比例": "官方未公開", "計畫重點與補助對象": "一般型主題／國防需求主題；國內登記事業，人力不得為陸籍", "執行單位與聯繫窗口": "官方未公開", "官方資訊來源網址": "https://digiplus.adi.gov.tw/", "最後巡檢與異動紀錄": "尚未執行自動巡檢"}, {"ID": "P07", "類別": "主題型補助", "原列計畫名稱": "零信任物聯網場域推動補助計畫", "116年度最新計畫名稱": "116年度尚未公告（115年案執行期間至116/09/30）", "116年度辦理狀態": "116年度尚未公告", "116年度申請期限": "116年度尚未公告（簡報基準：115/07/09–08/14）", "補助金額上限": "116年度尚未公告（簡報基準：每案上限 900 萬元）", "廠商自籌款比例": "官方未公開", "計畫重點與補助對象": "零信任示範場域與供應鏈資安；場域業者主導偕資安／資服業者", "執行單位與聯繫窗口": "官方未公開", "官方資訊來源網址": "https://digiplus.adi.gov.tw/", "最後巡檢與異動紀錄": "尚未執行自動巡檢"}, {"ID": "P08", "類別": "主題型補助", "原列計畫名稱": "後量子資安解決方案研發驗證補助", "116年度最新計畫名稱": "116年度尚未公告（簡報基準：115年度）", "116年度辦理狀態": "116年度尚未公告", "116年度申請期限": "116年度尚未公告（簡報基準：115/07/09–08/10）", "補助金額上限": "116年度尚未公告（簡報基準：每案上限 800 萬元）", "廠商自籌款比例": "官方未公開", "計畫重點與補助對象": "關鍵基礎設施 PQC 遷移驗證；國內登記事業，須檢附場域 MOU", "執行單位與聯繫窗口": "官方未公開", "官方資訊來源網址": "https://digiplus.adi.gov.tw/plan_table_newinner.html?id=079DD550-3CA3-42B7-BA07-248264B181F8", "最後巡檢與異動紀錄": "尚未執行自動巡檢"}, {"ID": "P09", "類別": "主題型補助", "原列計畫名稱": "遙控無人機資安檢測補助", "116年度最新計畫名稱": "116年度尚未公告（115年度未見新公告）", "116年度辦理狀態": "116年度尚未公告", "116年度申請期限": "116年度尚未公告（簡報基準：114/05/19–11/30）", "補助金額上限": "116年度尚未公告（簡報基準：檢測費 40%，上限 3.2–12.8 萬）", "廠商自籌款比例": "簡報基準：補助檢測費 40%（自籌細則依公告為準）", "計畫重點與補助對象": "國產無人機資安檢測費用；國內公司，國產無人機或群飛系統", "執行單位與聯繫窗口": "官方未公開", "官方資訊來源網址": "https://digiplus.adi.gov.tw/", "最後巡檢與異動紀錄": "尚未執行自動巡檢"}, {"ID": "P10", "類別": "主題型獎勵", "原列計畫名稱": "獨立遊戲開發獎勵暨產品化加值", "116年度最新計畫名稱": "116年度尚未公告（114暨115年度合併收件）", "116年度辦理狀態": "116年度尚未公告", "116年度申請期限": "116年度尚未公告（簡報基準：114/10/01–10/31）", "補助金額上限": "116年度尚未公告（簡報基準：開發獎勵 160/130/100 萬；產品化 530 萬）", "廠商自籌款比例": "官方未公開", "計畫重點與補助對象": "開發獎勵／產品化加值；國內公司，開發獎勵限 109 年後設立", "執行單位與聯繫窗口": "官方未公開", "官方資訊來源網址": "https://digiplus.adi.gov.tw/", "最後巡檢與異動紀錄": "尚未執行自動巡檢"}, {"ID": "P11", "類別": "其他徵案", "原列計畫名稱": "電商 AI Agent 應用驗證", "116年度最新計畫名稱": "116年度尚未公告（簡報基準：115年度）", "116年度辦理狀態": "116年度尚未公告", "116年度申請期限": "116年度尚未公告（簡報基準：115/07/30–08/21）", "補助金額上限": "116年度尚未公告（簡報基準：驗證資源每案上限 80 萬元）", "廠商自籌款比例": "官方未公開", "計畫重點與補助對象": "電商場域 AI Agent 導入驗證；電商企業或 J582/J61/J62/J63 業者", "執行單位與聯繫窗口": "官方未公開", "官方資訊來源網址": "https://digiplus.adi.gov.tw/", "最後巡檢與異動紀錄": "尚未執行自動巡檢"}, {"ID": "P12", "類別": "其他徵案", "原列計畫名稱": "智慧雨林產業創生－健康照護領域", "116年度最新計畫名稱": "116年度智慧雨林產業創生計畫（含健康照護／跨領域）", "116年度辦理狀態": "徵案進行中", "116年度申請期限": "116年度：自公告日起至 116/01/20 17:00 前（簡報列示 115/12/07–116/01/08）", "補助金額上限": "健康照護：示範案 650 萬／主題案 1,500 萬（製造領域：示範 500–800 萬／主題 1,000–2,000 萬）", "廠商自籌款比例": "補助款不得超過提案總經費 50%，自籌款至少 50% 以上（且不超過實收資本額）", "計畫重點與補助對象": "示範案／主題案；J582/J61/J62/J63 偕大專校院（跨部會含中企署、國科會、數發部）", "執行單位與聯繫窗口": "數位產業署 (02) 2380-8221（謝小姐）、台北市電腦公會 (02) 2701-9808 分機 116/113；系統諮詢：工研院 (02) 2711-5687（鄭先生）", "官方資訊來源網址": "https://startup.sme.gov.tw/home/modules/funding/detail/?sId=226", "最後巡檢與異動紀錄": "已確認 116 年度徵案資訊"}];
+var FIELDS = ["ID","類別","原列計畫名稱","116年度最新計畫名稱","116年度辦理狀態","116年度申請期限","補助金額上限","廠商自籌款比例","計畫重點與補助對象","執行單位與聯繫窗口","官方資訊來源網址","最後巡檢與異動紀錄"];
+var ENERGY = [
+{id:"E01",name:"資訊服務採購規範與驗收",desc:"協助機關與企業建立資訊服務採購的規範、規格與驗收基準，讓採購需求、交付內容與驗收方式有共同依據，降低資訊服務採購與履約爭議。",who:"有資訊服務採購需求之機關、企業，及提供資訊服務之業者",use:"採購文件撰擬、規格訂定與驗收檢核之參考依據"},
+{id:"E02",name:"人工智慧技術服務機構",desc:"登錄具備人工智慧技術與應用服務能量的機構，涵蓋 AI 模型、應用開發與導入顧問等服務，作為政府與企業導入 AI 時遴選合作夥伴的參考。",who:"提供 AI 技術、產品或導入服務之業者",use:"AI 導入採購、補助計畫合作與技術媒合之能量證明"},
+{id:"E03",name:"資訊安全服務機構",desc:"登錄具備資訊安全服務能量的機構，涵蓋資安檢測、顧問、監控與防護等服務，協助採購單位辨識合格資安服務供應者。",who:"提供資安檢測、防護、顧問等服務之業者",use:"資安採購、零信任與後量子等資安計畫合作之參考"},
+{id:"E04",name:"雲端服務機構",desc:"登錄具備雲端服務提供與導入能量的機構，涵蓋雲端平台、遷移、維運與應用服務，作為機關與企業上雲採購的參考名單。",who:"提供雲端平台或雲端導入、維運服務之業者",use:"雲端採購、上雲補助與數位轉型合作之能量證明"},
+{id:"E05",name:"資料經濟服務機構",desc:"登錄具備資料加值、資料治理與資料應用服務能量的機構，推動資料流通與創新應用，作為資料經濟相關採購與合作的參考。",who:"提供資料治理、加值分析或資料應用服務之業者",use:"資料應用採購、跨域資料合作與創新服務媒合"},
+{id:"E06",name:"系統整合服務機構",desc:"登錄具備系統整合服務能量的機構，涵蓋資訊系統規劃、建置與整合服務，協助採購單位找到具整合實績的合作夥伴。",who:"提供系統規劃、建置與整合服務之業者",use:"資訊系統建置採購與大型整合專案之能量參考"}
+];
+
+var state = {q:"",status:new Set(),cats:new Set(),sort:"id",dir:1,view:"cards",favOnly:false,eq:""};
+var favorites = new Set(), compareSet = new Set();
+try{
+var saved = JSON.parse(localStorage.getItem("digi116-favorites")||"[]");
+if(Array.isArray(saved)) saved.forEach(function(x){favorites.add(x);});
+if(localStorage.getItem("digi116-theme")==="dark") document.documentElement.dataset.theme="dark";
+}catch(e){}
+function saveFavs(){ try{localStorage.setItem("digi116-favorites",JSON.stringify(Array.from(favorites)));}catch(e){}}
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function hl(s){
+var t=esc(s); if(!state.q) return t;
+var q=state.q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+try{ return t.replace(new RegExp("("+q+")","gi"),"<mark>$1</mark>");}catch(e){ return t;}
+}
+function amountOf(p){
+var m=String(p["補助金額上限"]).match(/[\d,]+(?:\.\d+)?(?=\s*萬)/g);
+if(!m) return 0;
+return Math.max.apply(null,m.map(function(x){return parseFloat(x.replace(/,/g,""));}));
+}
+function datesOf(p){
+var m=String(p["116年度申請期限"]).match(/(\d{3})\/(\d{2})\/(\d{2})/g)||[];
+return m.map(function(s){var a=s.split("/");return new Date(+a[0]+1911,+a[1]-1,+a[2]);});
+}
+function deadlineOf(p){var d=datesOf(p);return d.length?new Date(Math.max.apply(null,d)):null;}
+function isActive(p){return p["116年度辦理狀態"]==="徵案進行中";}
+function countdownText(p){
+if(!isActive(p)) return "";
+var d=deadlineOf(p); if(!d) return "";
+var now=new Date(); now.setHours(0,0,0,0);
+var days=Math.round((d-now)/86400000);
+if(days<0) return "收件已截止（截止日 "+fmtDate(d)+"）";
+if(days===0) return "⏰ 今日截止！收件至 17:00 前";
+return "⏰ 徵案進行中・距截止還有 "+days+" 天（"+fmtDate(d)+" 17:00 前）";
+}
+function fmtDate(d){return d.getFullYear()+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0");}
+
+function filtered(){
+var q=state.q.trim().toLowerCase();
+var list=PLANS.filter(function(p){
+if(state.status.size &&!state.status.has(p["116年度辦理狀態"])) return false;
+if(state.cats.size &&!state.cats.has(p["類別"])) return false;
+if(state.favOnly &&!favorites.has(p.ID)) return false;
+if(q){
+var hay=FIELDS.map(function(f){return p[f];}).join(" ").toLowerCase();
+if(hay.indexOf(q)===-1) return false;
+}
+return true;
+});
+list.sort(function(a,b){
+var r=0;
+if(state.sort==="amount") r=amountOf(a)-amountOf(b);
+else if(state.sort==="deadline"){
+var da=deadlineOf(a),db=deadlineOf(b);
+r=(da?da.getTime():Infinity)-(db?db.getTime():Infinity);
+}
+else if(state.sort==="category") r=a["類別"].localeCompare(b["類別"],"zh-Hant")||a.ID.localeCompare(b.ID);
+else r=a.ID.localeCompare(b.ID);
+return r*state.dir;
+});
+return list;
+}
+
+var toastTimer=null;
+function toast(msg){
+var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},3200);
+}
+
+/* ---- filter chips ---- */
+function buildChips(elId,values,getCount,setRef){
+var box=document.getElementById(elId);
+values.forEach(function(v){
+var b=document.createElement("button");
+b.type="button"; b.className="chip"; b.setAttribute("aria-pressed","false");
+b.innerHTML=esc(v)+' <span class="cnt">'+getCount(v)+'</span>';
+b.addEventListener("click",function(){
+if(setRef.has(v)) setRef.delete(v); else setRef.add(v);
+b.setAttribute("aria-pressed",setRef.has(v)?"true":"false");
+syncKpi(); render();
+});
+b.dataset.value=v; box.appendChild(b);
+});
+}
+function refreshChips(elId,setRef){
+document.querySelectorAll("#"+elId+".chip").forEach(function(b){
+b.setAttribute("aria-pressed",setRef.has(b.dataset.value)?"true":"false");
+});
+}
+var STATUSES=["徵案進行中","116年度尚未公告"];
+var CATS=[]; PLANS.forEach(function(p){if(CATS.indexOf(p["類別"])===-1)CATS.push(p["類別"]);});
+buildChips("statusFilters",STATUSES,function(v){return PLANS.filter(function(p){return p["116年度辦理狀態"]===v;}).length;},state.status);
+buildChips("catFilters",CATS,function(v){return PLANS.filter(function(p){return p["類別"]===v;}).length;},state.cats);
+
+function syncKpi(){
+var only=function(s,v){return s.size===1&&s.has(v);};
+document.getElementById("kpiAll").setAttribute("aria-pressed",
+(!state.status.size&&!state.cats.size&&!state.q&&!state.favOnly)?"true":"false");
+document.getElementById("kpiActive").setAttribute("aria-pressed",only(state.status,"徵案進行中")?"true":"false");
+document.getElementById("kpiPending").setAttribute("aria-pressed",only(state.status,"116年度尚未公告")?"true":"false");
+}
+function setStatusFilter(v){
+state.status.clear(); if(v) state.status.add(v);
+refreshChips("statusFilters",state.status); syncKpi(); render();
+}
+document.getElementById("kpiAll").addEventListener("click",function(){resetAll();});
+document.getElementById("kpiActive").addEventListener("click",function(){
+setStatusFilter(state.status.has("徵案進行中")&&state.status.size===1?null:"徵案進行中");});
+document.getElementById("kpiPending").addEventListener("click",function(){
+setStatusFilter(state.status.has("116年度尚未公告")&&state.status.size===1?null:"116年度尚未公告");});
+document.getElementById("kpiEnergy").addEventListener("click",function(){
+document.getElementById("energy").scrollIntoView({behavior:"smooth"});});
+
+function resetAll(){
+state.q=""; state.status.clear(); state.cats.clear(); state.favOnly=false;
+document.getElementById("searchInput").value="";
+document.getElementById("clearSearch").hidden=true;
+document.getElementById("favOnly").setAttribute("aria-pressed","false");
+refreshChips("statusFilters",state.status); refreshChips("catFilters",state.cats);
+syncKpi(); render();
+}
+document.getElementById("resetFilters").addEventListener("click",resetAll);
+
+/* ---- search / sort / view ---- */
+var searchInput=document.getElementById("searchInput");
+searchInput.addEventListener("input",function(){
+state.q=searchInput.value.trim();
+document.getElementById("clearSearch").hidden=!searchInput.value;
+syncKpi(); render();
+});
+document.getElementById("clearSearch").addEventListener("click",function(){
+searchInput.value=""; state.q=""; this.hidden=true; syncKpi(); render(); searchInput.focus();
+});
+document.getElementById("sortSelect").addEventListener("change",function(){state.sort=this.value;render();});
+document.getElementById("sortDir").addEventListener("click",function(){
+state.dir*=-1;
+this.textContent=state.dir===1?"升冪 ↑":"降冪 ↓";
+this.setAttribute("aria-pressed",state.dir===-1?"true":"false");
+render();
+});
+function setView(v){
+state.view=v;
+document.getElementById("viewCards").setAttribute("aria-pressed",v==="cards"?"true":"false");
+document.getElementById("viewTable").setAttribute("aria-pressed",v==="table"?"true":"false");
+render();
+}
+document.getElementById("viewCards").addEventListener("click",function(){setView("cards");});
+document.getElementById("viewTable").addEventListener("click",function(){setView("table");});
+document.getElementById("favOnly").addEventListener("click",function(){
+state.favOnly=!state.favOnly;
+this.setAttribute("aria-pressed",state.favOnly?"true":"false");
+syncKpi(); render();
+});
+
+/* ---- render results ---- */
+function favBtn(p){
+var on=favorites.has(p.ID);
+return '<button type="button" class="icon-btn" data-fav="'+p.ID+'" aria-pressed="'+on+'" aria-label="'+(on?"取消收藏":"收藏")+" "+esc(p["原列計畫名稱"])+'">'+(on?"★ 已收藏":"☆ 收藏")+"</button>";
+}
+function render(){
+var list=filtered();
+document.getElementById("resultCount").textContent=list.length;
+document.getElementById("favCount").textContent=favorites.size;
+var box=document.getElementById("results");
+if(!list.length){
+box.innerHTML='<div class="empty"><div class="big">查無符合條件的計畫</div>'+
+'<p>'+(state.favOnly&&!favorites.size?"尚未收藏任何計畫，點卡片上的「☆ 收藏」即可加入追蹤清單。":"試著調整關鍵字或篩選條件。")+'</p>'+
+'<button type="button" class="btn primary" id="emptyReset">重設全部篩選</button></div>';
+document.getElementById("emptyReset").addEventListener("click",resetAll);
+} else if(state.view==="cards"){
+box.innerHTML='<div class="cards">'+list.map(cardHtml).join("")+"</div>";
+} else {
+box.innerHTML=tableHtml(list);
+box.querySelectorAll(".th-sort").forEach(function(b){
+b.addEventListener("click",function(){
+var k=b.dataset.sort;
+if(state.sort===k){ state.dir*=-1;}
+else{ state.sort=k; state.dir=1;}
+document.getElementById("sortSelect").value=["id","deadline","amount","category"].indexOf(k)>-1?k:"id";
+document.getElementById("sortDir").textContent=state.dir===1?"升冪 ↑":"降冪 ↓";
+render();
+});
+});
+}
+bindResultEvents(box);
+updateCompareBar(); syncHash();
+}
+function cardHtml(p){
+var cd=countdownText(p);
+return '<article class="card'+(isActive(p)?" is-active":"")+'">'+
+'<div class="card-top"><span class="pid">'+p.ID+'</span><span class="tag">'+hl(p["類別"])+'</span>'+
+'<span class="badge '+(isActive(p)?"active":"pending")+'">'+esc(p["116年度辦理狀態"])+'</span></div>'+
+'<h3>'+hl(p["原列計畫名稱"])+'</h3>'+
+'<div class="latest">'+hl(p["116年度最新計畫名稱"])+'</div>'+
+(cd?'<div class="countdown">'+esc(cd)+'</div>':"")+
+'<div class="facts">'+
+'<div class="fact"><div class="k">申請期限</div><div class="v">'+hl(p["116年度申請期限"])+'</div></div>'+
+'<div class="fact"><div class="k">補助金額上限</div><div class="v">'+hl(p["補助金額上限"])+'</div></div>'+
+'<div class="fact"><div class="k">廠商自籌款比例</div><div class="v">'+hl(p["廠商自籌款比例"])+'</div></div>'+
+'<div class="fact"><div class="k">執行單位與聯繫窗口</div><div class="v">'+hl(p["執行單位與聯繫窗口"])+'</div></div>'+
+'<div class="fact wide"><div class="k">計畫重點與補助對象</div><div class="v">'+hl(p["計畫重點與補助對象"])+'</div></div>'+
+'</div>'+
+'<div class="card-actions">'+
+'<button type="button" class="btn primary" data-detail="'+p.ID+'">查看詳情</button>'+
+favBtn(p)+
+'<label class="compare-lbl"><input type="checkbox" aria-label="加入比較" data-compare="'+p.ID+'" '+(compareSet.has(p.ID)?"checked":"")+'>比較</label>'+
+'<a class="btn" href="'+esc(p["官方資訊來源網址"])+'" target="_blank" rel="noopener">官方來源 ↗</a>'+
+'</div></article>';
+}
+function tableHtml(list){
+var sortKey={"ID":"id","類別":"category","116年度申請期限":"deadline","補助金額上限":"amount"};
+var head=FIELDS.map(function(f){
+if(sortKey[f]) return '<th scope="col"><button type="button" class="th-sort" data-sort="'+sortKey[f]+'" aria-label="依'+f+'排序">'+f+" ⇅</button></th>";
+return '<th scope="col">'+f+"</th>";
+}).join("")+'<th scope="col">操作</th>';
+var rows=list.map(function(p){
+var tds=FIELDS.map(function(f,i){
+if(f==="官方資訊來源網址") return '<td><a href="'+esc(p[f])+'" target="_blank" rel="noopener">'+esc(p[f])+"</a></td>";
+if(i===0) return '<td><span class="mono">'+p.ID+"</span></td>";
+return "<td>"+hl(p[f])+"</td>";
+}).join("");
+return "<tr>"+tds+'<td style="white-space:nowrap"><button type="button" class="btn primary" data-detail="'+p.ID+'">詳情</button> '+favBtn(p)+"</td></tr>";
+}).join("");
+return '<div class="table-scroll" tabindex="0" aria-label="計畫 12 欄總表，可橫向捲動"><table class="plans"><thead><tr>'+head+"</tr></thead><tbody>"+rows+"</tbody></table></div>"+
+'<p class="note">總表共 12 欄，首欄（ID）固定；點欄位標題可排序。手機上可左右滑動查看完整欄位，或切回卡片檢視。</p>';
+}
+function bindResultEvents(box){
+box.querySelectorAll("[data-detail]").forEach(function(b){
+b.addEventListener("click",function(){openPlan(b.dataset.detail,b);});
+});
+box.querySelectorAll("[data-fav]").forEach(function(b){
+b.addEventListener("click",function(){toggleFav(b.dataset.fav);});
+});
+box.querySelectorAll("[data-compare]").forEach(function(c){
+c.addEventListener("change",function(){
+if(c.checked){
+if(compareSet.size>=3){ c.checked=false; toast("最多同時比較 3 項計畫，請先取消一項。"); return;}
+compareSet.add(c.dataset.compare);
+} else compareSet.delete(c.dataset.compare);
+updateCompareBar();
+});
+});
+}
+function toggleFav(id){
+if(favorites.has(id)){ favorites.delete(id); toast(id+" 已取消收藏");}
+else{ favorites.add(id); toast(id+" 已加入收藏追蹤清單");}
+saveFavs(); render();
+}
+
+/* ---- compare ---- */
+function updateCompareBar(){
+var bar=document.getElementById("compareBar");
+bar.classList.toggle("show",compareSet.size>0);
+document.getElementById("compareText").textContent=
+"已勾選 "+compareSet.size+" 項（"+Array.from(compareSet).join("、")+"）"+(compareSet.size<2?"，再選 1 項即可比較":"");
+document.getElementById("compareGo").disabled=compareSet.size<2;
+}
+document.getElementById("compareClear").addEventListener("click",function(){
+compareSet.clear(); render();
+});
+document.getElementById("compareGo").addEventListener("click",function(){
+var ps=Array.from(compareSet).map(function(id){return PLANS.find(function(p){return p.ID===id;});});
+var rows=["類別","116年度辦理狀態","116年度申請期限","補助金額上限","廠商自籌款比例","計畫重點與補助對象","執行單位與聯繫窗口"];
+var html='<div class="compare-scroll"><table class="compare"><thead><tr><th scope="col">比較項目</th>'+
+ps.map(function(p){return '<th scope="col">'+p.ID+"・"+esc(p["原列計畫名稱"])+"</th>";}).join("")+"</tr></thead><tbody>"+
+rows.map(function(f){
+return '<tr><th scope="row">'+f+"</th>"+ps.map(function(p){return "<td>"+esc(p[f])+"</td>";}).join("")+"</tr>";
+}).join("")+
+'<tr><th scope="row">補助上限（解析值）</th>'+ps.map(function(p){
+return "<td><b>"+amountOf(p).toLocaleString()+" 萬元</b>（各方案最大值）</td>";}).join("")+"</tr>"+
+"</tbody></table></div>";
+openDialog("計畫比較（"+ps.length+" 項）",html,"",true);
+});
+
+/* ---- dialog ---- */
+var overlay=document.getElementById("overlay"), lastFocus=null;
+function openDialog(title,bodyHtml,actionsHtml,wide){
+lastFocus=document.activeElement;
+document.getElementById("dialogTitle").textContent=title;
+document.getElementById("dialogBody").innerHTML=bodyHtml;
+document.getElementById("dialogActions").innerHTML=actionsHtml||"";
+document.getElementById("dialog").classList.toggle("wide",!!wide);
+overlay.classList.add("open");
+document.getElementById("dialogClose").focus();
+}
+function closeDialog(){
+overlay.classList.remove("open");
+if(lastFocus&&lastFocus.focus) lastFocus.focus();
+syncHash();
+}
+document.getElementById("dialogClose").addEventListener("click",closeDialog);
+overlay.addEventListener("click",function(e){ if(e.target===overlay) closeDialog();});
+document.addEventListener("keydown",function(e){
+if(e.key==="Escape"&&overlay.classList.contains("open")) closeDialog();
+if(e.key==="Tab"&&overlay.classList.contains("open")){
+var f=overlay.querySelectorAll("button,a[href],input,select,[tabindex]");
+var list=Array.prototype.filter.call(f,function(el){return!el.disabled&&el.offsetParent!==null;});
+if(!list.length) return;
+var first=list[0],last=list[list.length-1];
+if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+}
+});
+function planText(p){
+return FIELDS.map(function(f){return f+"："+p[f];}).join("\n");
+}
+function copyText(text,okMsg){
+function done(){toast(okMsg);}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done,function(){fallback();});
+} else fallback();
+function fallback(){
+var ta=document.createElement("textarea"); ta.value=text;
+ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta);
+ta.select(); try{document.execCommand("copy");done();}catch(e){toast("複製失敗，請手動選取文字複製。");}
+document.body.removeChild(ta);
+}
+}
+function openPlan(id,trigger){
+var p=PLANS.find(function(x){return x.ID===id;}); if(!p) return;
+var cd=countdownText(p);
+var body=(cd?'<div class="countdown" style="margin-top:12px">'+esc(cd)+"</div>":"")+
+'<dl class="dl">'+FIELDS.map(function(f){
+var v=f==="官方資訊來源網址"
+? '<a href="'+esc(p[f])+'" target="_blank" rel="noopener">'+esc(p[f])+"</a>"
+: esc(p[f]);
+return "<dt>"+f+"</dt><dd>"+v+"</dd>";
+}).join("")+"</dl>";
+var actions=
+'<a class="btn primary" href="'+esc(p["官方資訊來源網址"])+'" target="_blank" rel="noopener">開啟官方來源 ↗</a>'+
+'<button type="button" class="btn" id="dlgCopy">複製計畫資訊</button>'+
+'<button type="button" class="btn" id="dlgLink">複製深連結（#plan='+p.ID+'）</button>'+
+'<button type="button" class="btn" id="dlgFav" aria-pressed="'+favorites.has(p.ID)+'">'+(favorites.has(p.ID)?"★ 已收藏":"☆ 加入收藏")+"</button>"+
+(isActive(p)?'<button type="button" class="btn" id="dlgIcs">截止提醒.ics</button>':"");
+openDialog(p.ID+"・"+p["原列計畫名稱"],body,actions,false);
+if(trigger) lastFocus=trigger;
+document.getElementById("dlgCopy").addEventListener("click",function(){
+copyText(planText(p),"已複製 "+p.ID+" 計畫資訊");});
+document.getElementById("dlgLink").addEventListener("click",function(){
+copyText("#plan="+p.ID,"已複製深連結 #plan="+p.ID+"（貼到本頁網址後即可直達）");});
+document.getElementById("dlgFav").addEventListener("click",function(){
+toggleFav(p.ID);
+this.textContent=favorites.has(p.ID)?"★ 已收藏":"☆ 加入收藏";
+this.setAttribute("aria-pressed",favorites.has(p.ID)?"true":"false");
+});
+var ics=document.getElementById("dlgIcs");
+if(ics) ics.addEventListener("click",function(){downloadIcs([p]);});
+try{history.replaceState(null,"","#plan="+p.ID);}catch(e){}
+}
+
+/* ---- export CSV / ICS / print ---- */
+function downloadBlob(content,type,filename){
+var blob=new Blob([content],{type:type});
+var a=document.createElement("a");
+a.href=URL.createObjectURL(blob); a.download=filename;
+document.body.appendChild(a); a.click();
+setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function todayStr(){
+var d=new Date();
+return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+}
+function exportCsv(list,label){
+if(!list.length){toast("目前沒有可匯出的計畫，請先調整篩選。");return;}
+var q=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';};
+var csv="\ufeff"+FIELDS.map(q).join(",")+"\r\n"+
+list.map(function(p){return FIELDS.map(function(f){return q(p[f]);}).join(",");}).join("\r\n");
+downloadBlob(csv,"text/csv;charset=utf-8",
+"116年度補助計畫_"+label+"_"+list.length+"筆_"+todayStr()+".csv");
+toast("已匯出 "+list.length+" 筆計畫（CSV，UTF-8）");
+}
+document.getElementById("exportFiltered").addEventListener("click",function(){exportCsv(filtered(),"篩選結果");});
+document.getElementById("exportAll").addEventListener("click",function(){exportCsv(PLANS,"全部");});
+function icsDate(d){
+return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+
+"T"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+"00";
+}
+function downloadIcs(plans){
+var eligible=plans.filter(function(p){return isActive(p)&&deadlineOf(p);});
+if(!eligible.length){
+toast("收藏中尚無「徵案進行中」且有確定截止日的計畫可建立提醒；尚未公告者待公告後再設定。");
+return;
+}
+var events=eligible.map(function(p){
+var d=deadlineOf(p); d.setHours(17,0,0,0);
+var end=new Date(d.getTime()+3600000);
+return ["BEGIN:VEVENT","UID:"+p.ID+"-digi116@adi-tracking",
+"DTSTAMP:"+icsDate(new Date()),"DTSTART:"+icsDate(d),"DTEND:"+icsDate(end),
+"SUMMARY:"+p.ID+" "+p["原列計畫名稱"],
+"DESCRIPTION:申請期限："+p["116年度申請期限"]+"\\n補助上限："+p["補助金額上限"]+"\\n官方來源："+p["官方資訊來源網址"],
+"BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:明日截止","END:VALARM",
+"END:VEVENT"].join("\r\n");
+}).join("\r\n");
+downloadBlob("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//DIGI116//Tracking//ZH\r\n"+events+"\r\nEND:VCALENDAR",
+"text/calendar;charset=utf-8","116年度補助計畫_截止提醒_"+todayStr()+".ics");
+toast("已產生 "+eligible.length+" 筆截止提醒行事曆檔（.ics）");
+}
+document.getElementById("icsBtn").addEventListener("click",function(){
+downloadIcs(PLANS.filter(function(p){return favorites.has(p.ID);}));
+});
+document.getElementById("printBtn").addEventListener("click",function(){
+var on=document.body.classList.toggle("print-view");
+this.setAttribute("aria-pressed",on?"true":"false");
+this.textContent=on?"離開列印版面":"列印版面";
+toast(on?"已切換列印友善版面，請用瀏覽器列印功能輸出 PDF。":"已回到一般版面。");
+});
+
+/* ---- theme ---- */
+var themeBtn=document.getElementById("themeBtn");
+function syncThemeBtn(){
+var dark=document.documentElement.dataset.theme==="dark";
+themeBtn.textContent=dark?"淺色模式":"深色模式";
+themeBtn.setAttribute("aria-pressed",dark?"true":"false");
+}
+if(!document.documentElement.dataset.theme &&
+window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){
+document.documentElement.dataset.theme="dark";
+}
+syncThemeBtn();
+themeBtn.addEventListener("click",function(){
+var dark=document.documentElement.dataset.theme!=="dark";
+document.documentElement.dataset.theme=dark?"dark":"light";
+try{localStorage.setItem("digi116-theme",dark?"dark":"light");}catch(e){}
+syncThemeBtn();
+});
+
+/* ---- charts ---- */
+function barRows(items,max,cls){
+return items.map(function(it){
+return '<div class="bar-row"><span>'+esc(it[0])+'</span><div class="bar-track"><div class="bar-fill '+(cls||"")+
+'" style="width:'+(max?Math.max(3,it[1]/max*100):0)+'%"></div></div><span class="bar-val">'+it[1]+"</span></div>";
+}).join("");
+}
+(function charts(){
+var catItems=CATS.map(function(c){return [c,PLANS.filter(function(p){return p["類別"]===c;}).length];});
+document.getElementById("catChart").innerHTML=
+barRows(catItems,Math.max.apply(null,catItems.map(function(x){return x[1];})));
+var active=PLANS.filter(isActive).length, pending=PLANS.length-active;
+var frac=active/PLANS.length, C=2*Math.PI*52;
+document.getElementById("statusChart").innerHTML=
+'<div class="donut-wrap"><svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="徵案進行中 '+active+' 筆，尚未公告 '+pending+' 筆">'+
+'<circle cx="70" cy="70" r="52" fill="none" stroke="#d97706" stroke-width="22"/>'+
+'<circle cx="70" cy="70" r="52" fill="none" stroke="#12b76a" stroke-width="22" stroke-dasharray="'+(frac*C)+" "+C+'" transform="rotate(-90 70 70)"/>'+
+'<text x="70" y="66" text-anchor="middle" font-size="24" font-weight="900" fill="currentColor">'+PLANS.length+'</text>'+
+'<text x="70" y="88" text-anchor="middle" font-size="12" fill="currentColor">筆計畫</text></svg>'+
+'<ul class="legend">'+
+'<li><i style="background:#12b76a"></i>徵案進行中：<b>'+active+"</b> 筆（"+(frac*100).toFixed(1)+"%）</li>"+
+'<li><i style="background:#d97706"></i>116 年度尚未公告：<b>'+pending+"</b> 筆（"+((1-frac)*100).toFixed(1)+"%）</li>"+
+"</ul></div>";
+var amt=PLANS.slice().sort(function(a,b){return amountOf(b)-amountOf(a);});
+var maxAmt=amountOf(amt[0]);
+document.getElementById("amtChart").innerHTML=amt.map(function(p){
+return '<div class="amt-row"><span class="nm" title="'+esc(p["原列計畫名稱"])+'">'+p.ID+" "+esc(p["原列計畫名稱"])+'</span>'+
+'<div class="bar-track"><div class="bar-fill '+(isActive(p)?"green":"teal")+'" style="width:'+Math.max(1.5,amountOf(p)/maxAmt*100)+'%"></div></div>'+
+'<span class="bar-val">'+amountOf(p).toLocaleString()+" 萬</span></div>";
+}).join("");
+var tl=PLANS.slice().sort(function(a,b){
+var da=datesOf(a),db=datesOf(b);
+return (da.length?da[0].getMonth():99)-(db.length?db[0].getMonth():99);
+});
+document.getElementById("tlChart").innerHTML=
+'<div class="tl-axis"><span></span><div class="months"><span>1月</span><span>3月</span><span>5月</span><span>7月</span><span>9月</span><span>11月</span><span>12月</span></div><span></span></div>'+
+tl.map(function(p){
+var d=datesOf(p);
+var left=0,width=4,label=p["116年度申請期限"];
+if(d.length){
+var s=d[0],e=deadlineOf(p);
+left=(s.getMonth()+(s.getDate()-1)/31)/12*100;
+width=Math.max(3,((e.getMonth()+(e.getDate()-1)/31)/12*100)-left);
+if(e.getFullYear()>s.getFullYear()){ left=0; width=(e.getMonth()+1)/12*100;}
+}
+var cd=isActive(p)?"・"+countdownText(p).replace("⏰ 徵案進行中・",""):"";
+return '<div class="tl-row"><span>'+p.ID+" "+esc(p["原列計畫名稱"])+'</span>'+
+'<div class="tl-track"><div class="tl-bar'+(isActive(p)?" live":"")+'" style="left:'+left+"%;width:"+width+'%"></div></div>'+
+'<span>'+esc(label)+esc(cd)+"</span></div>";
+}).join("");
+})();
+
+/* ---- energy ---- */
+function renderEnergy(){
+var q=state.eq.trim().toLowerCase();
+var list=ENERGY.filter(function(e){
+return!q||(e.name+e.desc+e.who+e.use).toLowerCase().indexOf(q)>-1;
+});
+document.getElementById("energyCount").textContent=list.length;
+var grid=document.getElementById("energyGrid");
+if(!list.length){
+grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="big">查無符合的能量登錄類別</div>'+
+'<button type="button" class="btn primary" id="energyReset">清除搜尋</button></div>';
+document.getElementById("energyReset").addEventListener("click",function(){
+document.getElementById("energySearch").value="";state.eq="";
+document.getElementById("clearEnergy").hidden=true;renderEnergy();});
+return;
+}
+grid.innerHTML=list.map(function(e){
+return '<article class="energy-card"><span class="eid">'+e.id+'・能量登錄</span><h3>'+esc(e.name)+"</h3>"+
+"<p>"+esc(e.desc)+"</p>"+
+'<div class="card-actions"><button type="button" class="btn primary" data-energy="'+e.id+'">查看說明</button>'+
+'<a class="btn" href="https://dser.adi.gov.tw/" target="_blank" rel="noopener">官方網站 ↗</a></div></article>';
+}).join("");
+grid.querySelectorAll("[data-energy]").forEach(function(b){
+b.addEventListener("click",function(){
+var e=ENERGY.find(function(x){return x.id===b.dataset.energy;});
+openDialog(e.id+"・"+e.name,
+'<dl class="dl"><dt>類別說明</dt><dd>'+esc(e.desc)+"</dd>"+
+"<dt>適用對象</dt><dd>"+esc(e.who)+"</dd>"+
+"<dt>登錄用途</dt><dd>"+esc(e.use)+"</dd>"+
+'<dt>官方網站</dt><dd><a href="https://dser.adi.gov.tw/" target="_blank" rel="noopener">https://dser.adi.gov.tw/</a></dd>'+
+"<dt>備註</dt><dd>登錄資格、文件與審查方式以官方網站最新公告為準。</dd></dl>",
+'<a class="btn primary" href="https://dser.adi.gov.tw/" target="_blank" rel="noopener">前往能量登錄官方網站 ↗</a>',false);
+});
+});
+}
+var energySearch=document.getElementById("energySearch");
+energySearch.addEventListener("input",function(){
+state.eq=energySearch.value;
+document.getElementById("clearEnergy").hidden=!energySearch.value;
+renderEnergy();
+});
+document.getElementById("clearEnergy").addEventListener("click",function(){
+energySearch.value="";state.eq="";this.hidden=true;renderEnergy();energySearch.focus();
+});
+
+/* ---- URL hash state ---- */
+function syncHash(){
+if(overlay.classList.contains("open")) return;
+var parts=[];
+if(state.q) parts.push("q="+encodeURIComponent(state.q));
+if(state.status.size) parts.push("status="+encodeURIComponent(Array.from(state.status).join(",")));
+if(state.cats.size) parts.push("cat="+encodeURIComponent(Array.from(state.cats).join(",")));
+if(state.sort!=="id") parts.push("sort="+state.sort);
+if(state.view!=="cards") parts.push("view="+state.view);
+if(state.favOnly) parts.push("fav=1");
+try{history.replaceState(null,"",parts.length?"#"+parts.join("&"):"#");}catch(e){}
+}
+(function initFromHash(){
+var h=(location.hash||"").replace(/^#/,"");
+if(!h) return;
+var params={};
+h.split("&").forEach(function(kv){
+var i=kv.indexOf("="); if(i>0) params[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));
+});
+if(params.q){state.q=params.q;searchInput.value=params.q;
+document.getElementById("clearSearch").hidden=false;}
+if(params.status) params.status.split(",").forEach(function(v){
+if(STATUSES.indexOf(v)>-1) state.status.add(v);});
+if(params.cat) params.cat.split(",").forEach(function(v){
+if(CATS.indexOf(v)>-1) state.cats.add(v);});
+if(["id","deadline","amount","category"].indexOf(params.sort)>-1){
+state.sort=params.sort;document.getElementById("sortSelect").value=params.sort;}
+if(params.view==="table") state.view="table";
+if(params.fav==="1"){state.favOnly=true;
+document.getElementById("favOnly").setAttribute("aria-pressed","true");}
+refreshChips("statusFilters",state.status);
+refreshChips("catFilters",state.cats);
+document.getElementById("viewCards").setAttribute("aria-pressed",state.view==="cards"?"true":"false");
+document.getElementById("viewTable").setAttribute("aria-pressed",state.view==="table"?"true":"false");
+syncKpi();
+if(params.plan) setTimeout(function(){openPlan(params.plan);},60);
+})();
+
+renderEnergy();
+render();
+</script>
 </body>
 </html>
